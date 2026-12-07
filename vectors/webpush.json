@@ -1,0 +1,27 @@
+{
+  "comment": "RFC 8291 aes128gcm, one record, rs 4096. The first is RFC 8291 Appendix A; the second a Noo ping from fixed keys (SHA-256(\"noo-vectors/webpush/\u003clabel\u003e/0\")).",
+  "encoding": "base64url without padding; plaintext is UTF-8",
+  "vectors": [
+    {
+      "name": "rfc8291-appendix-a",
+      "plaintext": "When I grow up, I want to be a watermelon",
+      "as_private": "yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw",
+      "ua_private": "q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94",
+      "ua_public": "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",
+      "auth": "BTBZMqHH6r4Tts7J_aSIgg",
+      "salt": "DGv6ra1nlYgDCS1FRnbzlw",
+      "body": "DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN"
+    },
+    {
+      "name": "noo-ping",
+      "plaintext": "{\"h\":\"h_a00cee6c71651bf72ec2f0427e2c050c\"}",
+      "as_private": "rFKvwGDBWx4Gtbt5xc9ySMmCeU--3NrhvXZmvZZuWIQ",
+      "ua_private": "5tcpafNcrkdrZcXPuJuJzsuHJIPOpy3b0BNDmavBk5Q",
+      "ua_public": "BOEF0HO6Z5GTQCljtCc_TEkrjtAuA5lc2EsV3VGltVawG0MhVuqfv4nCYcf4Jwz_5Asy5L7PSoX9wlA1qyv1rac",
+      "auth": "TcZSFsE20mtDoKxZDkfIAQ",
+      "salt": "8Bg85jYfF_64faTyrMmOqw",
+      "body": "8Bg85jYfF_64faTyrMmOqwAAEABBBOHoI4jp-aBlarihPrOjThytvwlXvLx2i8CXbdlja4Vg_vrJ7J7ziO-3s7mbYXfcNUf2vVY40lyq1_YfPr83aFz403i_ScMjfT07L3FeurSdagT7yyDATrvrZkyBk1_vmX5Qo9knYq3kOTxZNbTfsG7qtkd9Lr9ZqCBKwg",
+      "hint": "h_a00cee6c71651bf72ec2f0427e2c050c"
+    }
+  ]
+}

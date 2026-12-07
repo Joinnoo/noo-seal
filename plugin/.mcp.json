@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "noo": {
+      "type": "http",
+      "url": "https://api.joinnoo.com/mcp"
+    }
+  }
+}

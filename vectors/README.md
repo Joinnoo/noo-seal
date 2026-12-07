@@ -1,0 +1,75 @@
+# Noo protocol test vectors
+
+Made by NooCore (`app/NooCore/Tests/NooCoreTests/ProtocolVectors.swift`) from fixed keys,
+salts and nonces. The spec is [`../README.md`](../README.md). Every other implementation
+(`android/noo-core`) must reproduce each byte here, and open what NooCore sealed.
+
+- Bytes are lowercase hex, text is UTF-8.
+- Fixed inputs come from `vectorBytes(label)`: SHA-256("noo-vectors/<label>/0"), truncated.
+- ECDSA P-256 signatures are randomised, so they are inputs: `signatures.json` records the one
+  each message got. Verify them; don't expect to recompute them.
+- `from-kotlin.json` goes the other way: written by `android/noo-core` (RFC 6979 signatures,
+  so it is fully fixed), opened by NooCore (`KotlinVectorsTests`). Regenerate it with
+  `cd android && NOO_WRITE_KOTLIN_VECTORS=1 ./gradlew :noo-core:test`.
+- `refused.json` holds seals and blobs a hostile server or a broken disk could hand a phone
+  (a flipped tag, the wrong circle or author, a relabelled epoch, chunks swapped, dropped or
+  added). Every reader must refuse each one, with the error named there.
+- `post-once.json` is one post sealed once for several circles, its thread and its tools
+  (`../post-once.md`, made by `PostOnceVectors.swift`); `android/noo-core`'s
+  `PostOnceVectorsTest` reproduces it.
+- `circle-colour.json` is the colour each phone shows for a circle, with its fallbacks, and a
+  post's signed `circles[]` carrying it (`../post-once.md#circle-colour`, made by
+  `CircleColourVectors.swift`); `android/noo-core`'s `CircleColourVectorsTest` reproduces it.
+- `noo-blocks.json` is the language block and the pictures a phone shows of Noo's own text
+  (`../../ux/welcome-circle.md`, made by `NooBlocksVectors.swift`); `android/noo-core`'s
+  `NooBlocksVectorsTest` reproduces it.
+- `direct-log.json` is a direct circle's log, its devices added with method 5 through a shared
+  circle, the logs a phone refuses, which devices count for a reader, and a phone brought in with
+  method 3 (`../post-once.md#direct-messages`, made by
+  `DirectLogVectors.swift`); `android/noo-core`'s `DirectLogVectorsTest` builds it.
+- `view-once.json` is a view-once photo on a post sealed once: its body, the key part the
+  server deletes with the photo, a screenshot notice, and what a reader refuses
+  (`../post-once.md#view-once`, made by `ViewOnceVectors.swift`); `android/noo-core`'s
+  `ViewOnceVectorsTest` reproduces it.
+- `quotes-and-reactions.json` (0.3.3) holds replies that quote (a reply's `ref`) and how each
+  resolves, reactions (entry kind 7) folded with hearts, the pills, and three bodies a reader
+  refuses (`../post-once.md#quotes`, made by `QuoteReactionVectors.swift`);
+  `android/noo-core`'s `QuoteReactionVectorsTest` reproduces it.
+- `discussions.json` (protocol 4, T442) is a circle's chat: messages (`NOOH`) with a channel, a
+  thread, quotes, mentions and reactions, the fold a phone shows, the messages a reader refuses,
+  channels in the circle's metadata, and a group's log trusted through the entry that added the
+  reader (`../discussions.md`, made by `DiscussionVectors.swift`); `android/noo-core`'s
+  `DiscussionVectorsTest` reproduces it byte for byte.
+- `member-profile.json` (U81) is a member's picture and "about" line sealed for one circle
+  (`NOOA`, bound to the account), and an empty profile (`../member-profile.md`, made by
+  `MemberProfileVectors.swift`); `android/noo-core`'s `MemberProfileVectorsTest` reseals it
+  byte for byte and opens it only as that account.
+- `typing.json` (U108) is a typing signal, started or stopped, sealed for one circle (`NOOG`,
+  bound to the account, 256 bytes inside) (`../typing.md`, made by `TypingVectors.swift`);
+  `android/noo-core`'s `TypingVectorsTest` reseals it byte for byte.
+- `circle-portrait.json` (T2) is a circle's photo sealed in its own file (`NOON`, bound to
+  `string("portrait")`), a removed photo, and the chat's circle notes (kind 10) a reader shows or keeps
+  unseen (`../circle-portrait.md`, made by `CirclePortraitVectors.swift`); `android/noo-core` reseals it
+  byte for byte.
+
+- `invite-links.json` (T7) is every form of link a phone opens as an invitation: a circle's invite or
+  group link (`v2`), a person's own link (`p1`), the forms refused, and the invite card a chat shows
+  (« Join Famille », then the link). Hand-written, not made by a test: apps from build 39 to 1.0.5
+  write and open exactly these. NooCore's `InviteLinkFormsTests`, `android/noo-core`'s
+  `InviteLinkFormsTest` and both apps' `T7InvitationTests` read it.
+
+Regenerate (only when the protocol changes on purpose, with a new version number):
+
+    cd app/NooCore && NOO_WRITE_VECTORS=1 ./test.sh --filter ProtocolVectors
+
+`./test.sh` fails if a vector changes without that.
+- `documents.json` (U148) is a document in a chat: the ChatBody `file` {media, name} (Android's parity body
+  byte for byte), a small file sealed with a fixed key and the chat message carrying it (RFC 6979, fully fixed;
+  open it with `discussions.json`'s circle), the bodies a reader shows as a document or as text, and noo-seal's
+  name cleaning. Made by `tools/noo-seal/nc/document_test.go` (`NOO_WRITE_DOCUMENT_VECTORS=1`).
+- `link-previews.json` (U129) is hand-written: the link a writer's phone previews, the fields read
+  from a page's head, and what a reader keeps of a card (`../link-previews.md`); NooCore's
+  `LinkPreviewVectorsTests` and `android/noo-core`'s `LinkPreviewVectorsTest` must give each one.
+- `unread.json` (T5) is hand-written: what counts as unread, the app icon's number, the tab dots and
+  a circle's ring (`../../ux/notifications.md`); NooCore's `UnreadRuleVectorsTests` and `android/noo-core`'s
+  `UnreadRuleVectorsTest` must give each one.

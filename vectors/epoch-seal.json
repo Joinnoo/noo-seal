@@ -1,0 +1,60 @@
+{
+  "about": "Circle names (encrypted_meta) sealed under an epoch key: \"NOOC\" | 0x01 | epoch u32 BE | salt (32) | GCM nonce (12) | AES-256-GCM ciphertext | tag (16). Key = HKDF-SHA256(epoch key, salt, info \"noo.circle-meta.v1\", 32). AAD = header (41) | u32 len | circle id.",
+  "spec": "docs/protocol/README.md",
+  "made_by": "app/NooCore/Tests/NooCoreTests/ProtocolVectors.swift",
+  "encoding": "bytes are lowercase hex; text is UTF-8",
+  "cases": [
+    {
+      "name": "family-name-epoch-1",
+      "kind": "circle-meta",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "epoch": 1,
+      "epoch_key": "56bb7bfcb02748a336785b3de1e8e4c57f14e3b08d6dedcb03dd2b93a5c90c21",
+      "salt": "752674aa2d99cda71860f5ac53b6c26f7e9560b55d310d84a8800bf39ab93357",
+      "gcm_nonce": "6e17005e72c10c0da854547b",
+      "plaintext_json": "{\"emoji\":\"🏡\",\"kind\":\"family\",\"name\":\"Family\"}",
+      "derived_key": "73cf844ed996fb2f0772bff8cf54e9fe201fa76fe927b2ec61e00418ba447978",
+      "aad": "4e4f4f430100000001752674aa2d99cda71860f5ac53b6c26f7e9560b55d310d84a8800bf39ab9335700000022635f3135396337663630613762633836313634383435646634396363383332333662",
+      "sealed": "4e4f4f430100000001752674aa2d99cda71860f5ac53b6c26f7e9560b55d310d84a8800bf39ab933576e17005e72c10c0da854547ba34b80eb36f5cbe076b0b9675cbc1ab20161172b2282c873bea20674c5903595b1ded2e1c4f0a7aec2c1163e72f45deb019a146e188a645dfdeb0414bc25329e"
+    },
+    {
+      "name": "renamed-after-rotation-epoch-2",
+      "kind": "circle-meta",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "epoch": 2,
+      "epoch_key": "b3e7e0c367b6e32ce2e0f0654675695b984f8c16f4dcb02826c1d45852107d9c",
+      "salt": "d0dbc0409149408557f367dca6c169b67a1184e95fa0c581824789cbc5286229",
+      "gcm_nonce": "c148d42dcf8a5ce4210e1aa7",
+      "plaintext_json": "{\"kind\":\"family\",\"name\":\"Famille Martin \\/ été\"}",
+      "derived_key": "aa9e1428ba6a594948f431cf40c8579e3784b5c6328ca0b9cf8271d5c568b00f",
+      "aad": "4e4f4f430100000002d0dbc0409149408557f367dca6c169b67a1184e95fa0c581824789cbc528622900000022635f3135396337663630613762633836313634383435646634396363383332333662",
+      "sealed": "4e4f4f430100000002d0dbc0409149408557f367dca6c169b67a1184e95fa0c581824789cbc5286229c148d42dcf8a5ce4210e1aa7285a64183615d89e5ada26307fe8dd665cc8fceb1c4df11c8491da9db5e713ae63bc0c697c1754055e8f35f26e443b31bb1a1fb867c2f9ac385a740882dd59de73f9"
+    },
+    {
+      "name": "friends-no-emoji",
+      "kind": "circle-meta",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "epoch": 1,
+      "epoch_key": "56bb7bfcb02748a336785b3de1e8e4c57f14e3b08d6dedcb03dd2b93a5c90c21",
+      "salt": "682d9754cf92a5983155cabaf0f9f1c0424113fe6c22724ad42a7ca01591d840",
+      "gcm_nonce": "482e685f1457624954f9221a",
+      "plaintext_json": "{\"kind\":\"friends\",\"name\":\"Climbing \\\"crew\\\"\"}",
+      "derived_key": "dba4345a2daeabd0a6cbccc7f953dfc93a352ea20e666b5beb401b1bd99dfe1a",
+      "aad": "4e4f4f430100000001682d9754cf92a5983155cabaf0f9f1c0424113fe6c22724ad42a7ca01591d84000000022635f3135396337663630613762633836313634383435646634396363383332333662",
+      "sealed": "4e4f4f430100000001682d9754cf92a5983155cabaf0f9f1c0424113fe6c22724ad42a7ca01591d840482e685f1457624954f9221ad756781846759cc940c0052417c43ad435ac67ac9662db2ea1aebcce0e4584ee6ea8afdd22657125393cda9f9fbde7d2e582e7c804c90117b9e8354b89"
+    },
+    {
+      "name": "with-its-own-colour",
+      "kind": "circle-meta",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "epoch": 1,
+      "epoch_key": "56bb7bfcb02748a336785b3de1e8e4c57f14e3b08d6dedcb03dd2b93a5c90c21",
+      "salt": "0c6e5f7333015b73a5da61c9ee14346cc5b4d94ec7fbd8069c37e2a91078fc01",
+      "gcm_nonce": "3f5efe3bfcfe42d03e4ff20d",
+      "plaintext_json": "{\"colour\":\"lagoon\",\"emoji\":\"🏔️\",\"kind\":\"friends\",\"name\":\"Les potes\"}",
+      "derived_key": "845ad0b3c0f58d044163f48e4198a823c4ac51470b5396579b990c3e7c31fa79",
+      "aad": "4e4f4f4301000000010c6e5f7333015b73a5da61c9ee14346cc5b4d94ec7fbd8069c37e2a91078fc0100000022635f3135396337663630613762633836313634383435646634396363383332333662",
+      "sealed": "4e4f4f4301000000010c6e5f7333015b73a5da61c9ee14346cc5b4d94ec7fbd8069c37e2a91078fc013f5efe3bfcfe42d03e4ff20d50c7ea041a7442b2e71f73a899419a37b057d5f73a30a8d3667710c75f8106716b250ceb7bdbc3e25d6353350d3fe93b1752c324e5ab6b2c631fe7f0c45a125977b704ad69f0f1b550c92bbb5906689e78fb2f5b7c23244574"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "about": "T5, hand-written: what counts as unread (the app icon's number, the tab dots, a circle's ring), the same on both phones. NooCore's UnreadRule (UnreadRuleVectorsTests) and android/noo-core's UnreadRule (UnreadRuleVectorsTest) must give each answer here. Keys: chat:<channel>, post:<id>, activity:<id> (the app's own lists), posts:<circle> (a new post's notification, kept until a feed shows its circle), hearts:… and reactions:… (Activité's rows). Times are ms since 1970; base null means no look began. docs/ux/notifications.md, \"The app icon's number\".",
+  "spec": "docs/ux/notifications.md",
+  "made_by": "hand-written (T5)",
+  "keep": 99,
+  "settle": [
+    { "name": "the app's list alone", "stored": [], "app": ["chat:c_fam/", "post:p1"], "base": [], "read": [], "kept": ["chat:c_fam/", "post:p1"] },
+    { "name": "each key once, no empty key", "stored": [], "app": ["chat:c_fam/", "", "chat:c_fam/"], "base": [], "read": [], "kept": ["chat:c_fam/"] },
+    { "name": "read before the look: gone", "stored": ["chat:c_fam/", "post:p1"], "app": ["post:p1"], "base": ["chat:c_fam/", "post:p1"], "read": [], "kept": ["post:p1"] },
+    { "name": "a notification during the look stays", "stored": ["post:p1", "chat:c_cous/"], "app": ["post:p1"], "base": ["post:p1"], "read": [], "kept": ["post:p1", "chat:c_cous/"] },
+    { "name": "a notification during the look, then read here: gone", "stored": ["post:p1", "chat:c_cous/"], "app": ["post:p1"], "base": ["post:p1"], "read": ["chat:c_cous/"], "kept": ["post:p1"] },
+    { "name": "no look: nothing added counts", "stored": ["chat:c_cous/"], "app": [], "base": null, "read": [], "kept": [] },
+    { "name": "a new post waits for its feed", "stored": ["posts:c_fam"], "app": [], "base": ["posts:c_fam"], "read": [], "kept": ["posts:c_fam"] },
+    { "name": "a new post waits, even with no look", "stored": ["posts:c_fam"], "app": [], "base": null, "read": [], "kept": ["posts:c_fam"] },
+    { "name": "a new post read by its feed: gone", "stored": ["posts:c_fam", "posts:c_club"], "app": [], "base": null, "read": ["posts:c_fam"], "kept": ["posts:c_club"] },
+    { "name": "stored order kept, after the app's", "stored": ["chat:c_b/", "posts:c_fam", "chat:c_a/"], "app": ["post:p1"], "base": ["post:p1"], "read": [], "kept": ["post:p1", "chat:c_b/", "posts:c_fam", "chat:c_a/"] },
+    { "name": "in the app's list and stored: once, the app's place", "stored": ["chat:c_fam/", "posts:c_fam"], "app": ["post:p1", "chat:c_fam/"], "base": [], "read": [], "kept": ["post:p1", "chat:c_fam/", "posts:c_fam"] }
+  ],
+  "settle_cut": { "name": "over keep: the newest stay", "app_count": 100, "app_prefix": "post:p", "kept_first": "post:p1", "kept_last": "post:p99" },
+  "keys": [
+    { "name": "chats, then threads, then Activité, each sorted", "chats": ["c_fam/x", "c_cous/"], "posts": ["p9", "p1"], "activity": ["activity:r2", "activity:r1"], "keys": ["chat:c_cous/", "chat:c_fam/x", "post:p1", "post:p9", "activity:r1", "activity:r2"] },
+    { "name": "nothing", "chats": [], "posts": [], "activity": [], "keys": [] }
+  ],
+  "posts_read": [
+    { "name": "the shown circle's post", "stored": ["posts:c_fam", "chat:c_fam/", "posts:c_club"], "shown": ["c_fam"], "read": ["posts:c_fam"] },
+    { "name": "several, in stored order", "stored": ["posts:c_fam", "posts:c_club", "posts:c_fam"], "shown": ["c_club", "c_fam", "c_work"], "read": ["posts:c_fam", "posts:c_club"] },
+    { "name": "a post to one person (Home's « Pour toi »)", "stored": ["posts:direct-claire", "chat:c_fam/"], "shown": ["direct-claire"], "read": ["posts:direct-claire"] },
+    { "name": "nothing shown", "stored": ["posts:c_fam"], "shown": [], "read": [] },
+    { "name": "a chat named like a circle is not a post", "stored": ["chat:c_fam"], "shown": ["c_fam"], "read": [] }
+  ],
+  "activity_new": [
+    { "name": "never opened: every row", "at": 0, "seen_at": null, "new": true },
+    { "name": "after the last visit", "at": 1764763200001, "seen_at": 1764763200000, "new": true },
+    { "name": "at the last visit: seen", "at": 1764763200000, "seen_at": 1764763200000, "new": false },
+    { "name": "before the last visit", "at": 1764763199000, "seen_at": 1764763200000, "new": false }
+  ],
+  "shown_in_activity": [
+    { "key": "hearts:p1", "shown": true },
+    { "key": "reactions:c_fam/m1", "shown": true },
+    { "key": "chat:c_fam/", "shown": false },
+    { "key": "posts:c_fam", "shown": false },
+    { "key": "activity:r1", "shown": false }
+  ],
+  "dots": [
+    { "name": "a chat: Discussions", "chats": ["c_fam/"], "posts": [], "activity": [], "stored": [], "threads": true, "activity_dot": false, "home": false },
+    { "name": "a thread: Discussions", "chats": [], "posts": ["p1"], "activity": [], "stored": [], "threads": true, "activity_dot": false, "home": false },
+    { "name": "an Activité row: the bell", "chats": [], "posts": [], "activity": ["activity:r1"], "stored": [], "threads": false, "activity_dot": true, "home": false },
+    { "name": "a new post's notification: Home", "chats": [], "posts": [], "activity": [], "stored": ["chat:c_fam/", "posts:c_fam"], "threads": false, "activity_dot": false, "home": true },
+    { "name": "only a ♥ stored: no dot", "chats": [], "posts": [], "activity": [], "stored": ["hearts:p1"], "threads": false, "activity_dot": false, "home": false }
+  ],
+  "new_reply_circles": [
+    { "name": "an unread post's circles", "threads": [ { "unread": true, "direct": false, "circles": ["c_fam", "c_club"] }, { "unread": false, "direct": false, "circles": ["c_work"] } ], "circles": ["c_club", "c_fam"] },
+    { "name": "a direct thread has its own row", "threads": [ { "unread": true, "direct": true, "circles": ["direct-claire"] } ], "circles": [] },
+    { "name": "nothing", "threads": [], "circles": [] }
+  ]
+}

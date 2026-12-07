@@ -1,0 +1,176 @@
+{
+  "about": "T7: every form of link a phone opens as an invitation, and what it opens: a circle (an invite or a group link, v2) or a person (a personal link, p1). Apps from build 39 to 1.0.5 write and open exactly these: a phone must read each `opens` the same way, refuse each `refused`, and read each invite card as given. Not made by a test: written by hand from invites.json and docs/protocol/personal-link.md, and never changed without a new link version.",
+  "spec": "docs/protocol/README.md, docs/protocol/personal-link.md",
+  "made_by": "hand-written (T7)",
+  "server": "https://noo-home.tail0a1b2c.ts.net",
+  "opens": [
+    {
+      "why": "a circle's invite or group link (v2), as every app since protocol 2 writes it",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE",
+      "kind": "circle",
+      "token": "tok_c52bf80bce1ff48b9338d35f6a0dc1ca"
+    },
+    {
+      "why": "the same, host in capitals (some keyboards and mail apps)",
+      "url": "https://NOO-HOME.TAIL0A1B2C.TS.NET/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE",
+      "kind": "circle",
+      "token": "tok_c52bf80bce1ff48b9338d35f6a0dc1ca"
+    },
+    {
+      "why": "the same, pasted with spaces and a line break around it",
+      "url": "  https://noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE\n",
+      "kind": "circle",
+      "token": "tok_c52bf80bce1ff48b9338d35f6a0dc1ca"
+    },
+    {
+      "why": "a person's own link (p1, U90)",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i#p1.AQEBAQEBAQEBAQEBAQEBAQ.AgICAgICAgICAgICAgICAg.000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "kind": "person",
+      "token": "AQEBAQEBAQEBAQEBAQEBAQ",
+      "pass": "AgICAgICAgICAgICAgICAg",
+      "fingerprint": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "why": "the same, host in capitals",
+      "url": "https://NOO-HOME.TAIL0A1B2C.TS.NET/i#p1.AQEBAQEBAQEBAQEBAQEBAQ.AgICAgICAgICAgICAgICAg.000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "kind": "person",
+      "token": "AQEBAQEBAQEBAQEBAQEBAQ",
+      "pass": "AgICAgICAgICAgICAgICAg",
+      "fingerprint": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    }
+  ],
+  "refused": [
+    {
+      "why": "invites.json links_refused",
+      "url": "http://noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE"
+    },
+    {
+      "why": "invites.json links_refused",
+      "url": "https://evil.example/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE"
+    },
+    {
+      "why": "invites.json links_refused",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i?x=1#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE"
+    },
+    {
+      "why": "invites.json links_refused",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i/#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE"
+    },
+    {
+      "why": "invites.json links_refused",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i#v1.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE"
+    },
+    {
+      "why": "invites.json links_refused",
+      "url": "https://noo-home.tail0a1b2c.ts.net/join#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE"
+    },
+    {
+      "why": "invites.json links_refused",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i#v3.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE"
+    },
+    {
+      "why": "no fragment",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i"
+    },
+    {
+      "why": "empty fragment",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i#"
+    },
+    {
+      "why": "a v2 invite with a sixth part",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE.AAAA"
+    },
+    {
+      "why": "a v2 invite with a short secret",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.AAAA.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE"
+    },
+    {
+      "why": "someone else's address",
+      "url": "https://someone@noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE"
+    },
+    {
+      "why": "a personal link on another host",
+      "url": "https://elsewhere.example/i#p1.AQEBAQEBAQEBAQEBAQEBAQ.AgICAgICAgICAgICAgICAg.000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "why": "a personal link in http",
+      "url": "http://noo-home.tail0a1b2c.ts.net/i#p1.AQEBAQEBAQEBAQEBAQEBAQ.AgICAgICAgICAgICAgICAg.000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "why": "a personal link with a query",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i?x=1#p1.AQEBAQEBAQEBAQEBAQEBAQ.AgICAgICAgICAgICAgICAg.000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "why": "a personal link on /i/",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i/#p1.AQEBAQEBAQEBAQEBAQEBAQ.AgICAgICAgICAgICAgICAg.000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "why": "a personal link, version p2",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i#p2.AQEBAQEBAQEBAQEBAQEBAQ.AgICAgICAgICAgICAgICAg.000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "why": "a personal link, fingerprint in capitals",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i#p1.AQEBAQEBAQEBAQEBAQEBAQ.AgICAgICAgICAgICAgICAg.000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F"
+    },
+    {
+      "why": "a personal link, short pass",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i#p1.AQEBAQEBAQEBAQEBAQEBAQ.AgIC.000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "why": "a personal link, short fingerprint",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i#p1.AQEBAQEBAQEBAQEBAQEBAQ.AgICAgICAgICAgICAgICAg.000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e"
+    },
+    {
+      "why": "a personal link with a fifth part",
+      "url": "https://noo-home.tail0a1b2c.ts.net/i#p1.AQEBAQEBAQEBAQEBAQEBAQ.AgICAgICAgICAgICAgICAg.000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f.x"
+    },
+    {
+      "why": "words, not a link",
+      "url": "Rejoins-nous sur Noo"
+    }
+  ],
+  "cards": [
+    {
+      "why": "an invite card in a direct chat: « Join <circle> », then the link",
+      "text": "Join Famille\nhttps://noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE",
+      "title": "Join Famille",
+      "link": "https://noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE"
+    },
+    {
+      "why": "the card in French",
+      "text": "Rejoindre Famille Martin\nhttps://noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE",
+      "title": "Rejoindre Famille Martin",
+      "link": "https://noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE"
+    },
+    {
+      "why": "one line only",
+      "text": "https://noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE",
+      "title": null
+    },
+    {
+      "why": "three lines",
+      "text": "Join Famille\nhttps://noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE\nsee you",
+      "title": null
+    },
+    {
+      "why": "no title",
+      "text": "\nhttps://noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE",
+      "title": null
+    },
+    {
+      "why": "http",
+      "text": "Join Famille\nhttp://noo-home.tail0a1b2c.ts.net/i#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE",
+      "title": null
+    },
+    {
+      "why": "not /i",
+      "text": "Join Famille\nhttps://noo-home.tail0a1b2c.ts.net/join#v2.tok_c52bf80bce1ff48b9338d35f6a0dc1ca.cCQNDVHGNRvhRbWdTWSupFLWXXQuI_abN-6wyE7km3Q.77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats.BK52levQgF0f-iSO0gtffNNZ_2mCNO5MxULR7PHoFxE",
+      "title": null
+    },
+    {
+      "why": "no fragment",
+      "text": "Join Famille\nhttps://noo-home.tail0a1b2c.ts.net/i",
+      "title": null
+    }
+  ]
+}

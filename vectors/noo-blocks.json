@@ -1,0 +1,117 @@
+{
+  "about": "Noo's language blocks (docs/ux/welcome-circle.md section 3): the block and the pictures [from, to) a phone shows.",
+  "spec": "docs/protocol/README.md",
+  "made_by": "app/NooCore/Tests/NooCoreTests/ProtocolVectors.swift",
+  "encoding": "bytes are lowercase hex; text is UTF-8",
+  "languages": ["fr", "en", "es", "de", "it"],
+  "cases": [
+    {
+      "name": "french-phone",
+      "text": "Bonjour.\n\nDeux lignes.\n—\nHello.\n\nTwo lines.",
+      "language": "fr",
+      "pictures": 4,
+      "shown": "Bonjour.\n\nDeux lignes.",
+      "from": 0,
+      "to": 2
+    },
+    {
+      "name": "english-phone",
+      "text": "Bonjour.\n\nDeux lignes.\n—\nHello.\n\nTwo lines.",
+      "language": "en",
+      "pictures": 4,
+      "shown": "Hello.\n\nTwo lines.",
+      "from": 2,
+      "to": 4
+    },
+    {
+      "name": "german-phone-gets-english",
+      "text": "Bonjour.\n\nDeux lignes.\n—\nHello.\n\nTwo lines.",
+      "language": "de",
+      "pictures": 4,
+      "shown": "Hello.\n\nTwo lines.",
+      "from": 2,
+      "to": 4
+    },
+    {
+      "name": "unknown-language-gets-english",
+      "text": "Bonjour.\n\nDeux lignes.\n—\nHello.\n\nTwo lines.",
+      "language": "ja",
+      "pictures": 4,
+      "shown": "Hello.\n\nTwo lines.",
+      "from": 2,
+      "to": 4
+    },
+    {
+      "name": "one-picture-goes-to-everyone",
+      "text": "Bonjour.\n\nDeux lignes.\n—\nHello.\n\nTwo lines.",
+      "language": "fr",
+      "pictures": 1,
+      "shown": "Bonjour.\n\nDeux lignes.",
+      "from": 0,
+      "to": 1
+    },
+    {
+      "name": "pictures-that-dont-share-out",
+      "text": "Bonjour.\n\nDeux lignes.\n—\nHello.\n\nTwo lines.",
+      "language": "en",
+      "pictures": 3,
+      "shown": "Hello.\n\nTwo lines.",
+      "from": 0,
+      "to": 3
+    },
+    {
+      "name": "no-pictures",
+      "text": "Bonjour.\n\nDeux lignes.\n—\nHello.\n\nTwo lines.",
+      "language": "en",
+      "pictures": 0,
+      "shown": "Hello.\n\nTwo lines.",
+      "from": 0,
+      "to": 0
+    },
+    {
+      "name": "one-block",
+      "text": "Bonjour.",
+      "language": "en",
+      "pictures": 2,
+      "shown": "Bonjour.",
+      "from": 0,
+      "to": 2
+    },
+    {
+      "name": "a-dash-inside-a-line-is-no-block",
+      "text": "Avant — après.",
+      "language": "en",
+      "pictures": 0,
+      "shown": "Avant — après.",
+      "from": 0,
+      "to": 0
+    },
+    {
+      "name": "three-blocks",
+      "text": "Un\n—\nOne\n—\nUno",
+      "language": "es",
+      "pictures": 6,
+      "shown": "Uno",
+      "from": 4,
+      "to": 6
+    },
+    {
+      "name": "three-blocks-a-language-beyond-them",
+      "text": "Un\n—\nOne\n—\nUno",
+      "language": "it",
+      "pictures": 6,
+      "shown": "One",
+      "from": 2,
+      "to": 4
+    },
+    {
+      "name": "spaces-around-the-line",
+      "text": "Un\n — \nOne",
+      "language": "en",
+      "pictures": 2,
+      "shown": "One",
+      "from": 1,
+      "to": 2
+    }
+  ]
+}

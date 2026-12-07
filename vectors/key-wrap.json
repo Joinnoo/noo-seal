@@ -1,0 +1,151 @@
+{
+  "about": "Epoch keys wrapped for one device: 0x02 | sender X25519 public (32) | covered log entries (u32 BE) | HPKE enc (32) | HPKE ciphertext (48). HPKE RFC 9180, mode_auth, DHKEM(X25519, HKDF-SHA256), HKDF-SHA256, ChaCha20-Poly1305, empty aad, info \"noo.circle-key.v2|<circle>|<epoch>|<covered>\". Version 0x01 copies (no count, info \"noo.circle-key.v1|<circle>|<epoch>\") still open, as covering 0. A key must rotate when the log removes a device at an index >= the current epoch's covered count.",
+  "spec": "docs/protocol/README.md",
+  "made_by": "app/NooCore/Tests/NooCoreTests/ProtocolVectors.swift",
+  "encoding": "bytes are lowercase hex; text is UTF-8",
+  "devices": "device-cards.json",
+  "log": "membership-log.json",
+  "cases": [
+    {
+      "name": "claire-wraps-epoch-1-for-mamie",
+      "sender": "claire-phone",
+      "recipient": "mamie-phone",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "epoch": 1,
+      "version": 2,
+      "covered_log": 1,
+      "covered_log_read": 1,
+      "epoch_key": "56bb7bfcb02748a336785b3de1e8e4c57f14e3b08d6dedcb03dd2b93a5c90c21",
+      "info": "noo.circle-key.v2|c_159c7f60a7bc86164845df49cc83236b|1|1",
+      "ephemeral_private": "4a088cd816fec8b420c2316b5d8fbce9fd8663149ebe53659d54b3e78fa84221",
+      "enc": "3a011a2bd1d55aef154faa023df98b875f2f9bfa28b900fca51f717f942b4d55",
+      "shared_secret": "6647b1758bdff5461f7ea7abccb7ae6b9e551f049837263c8adb95d16154999f",
+      "hpke_key": "bd72e660e7762c16e34e0a56cd72e2af661663b5a282775bafd6ba9c7ff523f5",
+      "hpke_base_nonce": "1093f21d6e0316851d2f2540",
+      "hpke_ciphertext": "47fbde4f205b1a1618a9415bace97410285788473e0146221b5349adcc77f25886fbb0a0919f152a67936e18dc57d37c",
+      "wrapped_key": "02ccf030ae4370640e734730b8bd2d3c0eb5e06957f0d355ba1cec1da2006e8f71000000013a011a2bd1d55aef154faa023df98b875f2f9bfa28b900fca51f717f942b4d5547fbde4f205b1a1618a9415bace97410285788473e0146221b5349adcc77f25886fbb0a0919f152a67936e18dc57d37c"
+    },
+    {
+      "name": "claire-wraps-epoch-1-for-herself",
+      "sender": "claire-phone",
+      "recipient": "claire-phone",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "epoch": 1,
+      "version": 2,
+      "covered_log": 1,
+      "covered_log_read": 1,
+      "epoch_key": "56bb7bfcb02748a336785b3de1e8e4c57f14e3b08d6dedcb03dd2b93a5c90c21",
+      "info": "noo.circle-key.v2|c_159c7f60a7bc86164845df49cc83236b|1|1",
+      "ephemeral_private": "a755de40b43cd2a93f4ecdd3248c3b46d048b56c67be9dba7ffdb49ae6f0ea79",
+      "enc": "f522dfac62f7434ecdf1922754896f9de66eec25514782ebe3927f96c4217556",
+      "shared_secret": "c69eb96504ac6444e8b55428ba478ec32a354ab7386f69c1d28a458338c68041",
+      "hpke_key": "f7a76f8928d3dcc7089fcfe526e04762e9a531326f8d8af651bd979b1ac4ff79",
+      "hpke_base_nonce": "c489a47969f999a4c7a12534",
+      "hpke_ciphertext": "10cc65d7999bedf89339087b5a3a2918b30b42ad98b7380fc5f3558da312bcb1c1b57003165f269b12910a9fa76af14e",
+      "wrapped_key": "02ccf030ae4370640e734730b8bd2d3c0eb5e06957f0d355ba1cec1da2006e8f7100000001f522dfac62f7434ecdf1922754896f9de66eec25514782ebe3927f96c421755610cc65d7999bedf89339087b5a3a2918b30b42ad98b7380fc5f3558da312bcb1c1b57003165f269b12910a9fa76af14e"
+    },
+    {
+      "name": "papa-wraps-epoch-2-for-his-tablet",
+      "sender": "papa-phone",
+      "recipient": "papa-tablet",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "epoch": 2,
+      "version": 2,
+      "covered_log": 5,
+      "covered_log_read": 5,
+      "epoch_key": "b3e7e0c367b6e32ce2e0f0654675695b984f8c16f4dcb02826c1d45852107d9c",
+      "info": "noo.circle-key.v2|c_159c7f60a7bc86164845df49cc83236b|2|5",
+      "ephemeral_private": "72b59dfd4c3279ea2ae988f942c0cabe59f677842c6466b69d6171430c2eadb7",
+      "enc": "fa58c21b04279f628ce7b95aaaf7db5fb6b053507315c84e5ceb16a81ef32e7f",
+      "shared_secret": "917db2aa00b16d8f56408335fd4c00d8d15c3c1f1d408c3ab5b0d0f40e5daf6b",
+      "hpke_key": "f9cd9f83f1157cd169a221018f585f7a37497ae8def32f65df8382d0105ef5af",
+      "hpke_base_nonce": "4f8853d91ecaaf71c4e57a71",
+      "hpke_ciphertext": "2edc3ffde4ba34d617032a56e45eb12f56a7c257e32e543cb2bd61eeaa6ad9c1e76f64df20cb35f511d088a5b4f32b48",
+      "wrapped_key": "02524bcc6a19c9322c6d9c3d2f833b9b6c503cf1e75328e973f08e3c450934b97700000005fa58c21b04279f628ce7b95aaaf7db5fb6b053507315c84e5ceb16a81ef32e7f2edc3ffde4ba34d617032a56e45eb12f56a7c257e32e543cb2bd61eeaa6ad9c1e76f64df20cb35f511d088a5b4f32b48"
+    },
+    {
+      "name": "version-1-copy-reads-as-covering-0",
+      "sender": "claire-phone",
+      "recipient": "papa-phone",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "epoch": 1,
+      "version": 1,
+      "covered_log": null,
+      "covered_log_read": 0,
+      "epoch_key": "56bb7bfcb02748a336785b3de1e8e4c57f14e3b08d6dedcb03dd2b93a5c90c21",
+      "info": "noo.circle-key.v1|c_159c7f60a7bc86164845df49cc83236b|1",
+      "ephemeral_private": "2bad9558f307b86b020122d55cae1ef0bb601c4c601cbe116fd1739dd88240d7",
+      "enc": "d931e7b1275f421bf9e9e3390faa1b3049d363ce9a18f402eae9b4649b352348",
+      "shared_secret": "b4055de1acfa0c5222f48c0dbc5a374d233189bd8ae8203aea911ad577f50cd0",
+      "hpke_key": "9c5356707352e893bfeefb16149e6e502646ab42e243c97f8d71044d951cfe49",
+      "hpke_base_nonce": "62c4a7d936f42d9e9f716700",
+      "hpke_ciphertext": "8310e357e6f02bcc436c574bbcf70a58fb9ead401456b280def24ab8bcaa9a4913d59527c83a759a4712725d04d2d316",
+      "wrapped_key": "01ccf030ae4370640e734730b8bd2d3c0eb5e06957f0d355ba1cec1da2006e8f71d931e7b1275f421bf9e9e3390faa1b3049d363ce9a18f402eae9b4649b3523488310e357e6f02bcc436c574bbcf70a58fb9ead401456b280def24ab8bcaa9a4913d59527c83a759a4712725d04d2d316"
+    }
+  ],
+  "refused": [
+    {
+      "name": "wrapped-by-a-device-outside-the-log",
+      "recipient": "mamie-phone",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "epoch": 1,
+      "trusted_senders": ["claire-phone", "papa-phone", "papa-tablet"],
+      "wrapped_key": "02021204ef2d5615b48ded263dccdea74d1be932ba7f35438c095d0edd5829cd5f00000001b05d2165bf3ecfa420e810bc298aa968f362efcf9c928f5bee1a87627920f12199def8b1035d973ad4849d34f0e81cf1230cd23d68bebf70cbcd7ce2c3051bff453e8c0e679c872e5cfab509e9d25e8b",
+      "error": "untrusted_sender"
+    },
+    {
+      "name": "covered-count-raised-by-the-server",
+      "recipient": "mamie-phone",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "epoch": 1,
+      "trusted_senders": ["claire-phone"],
+      "wrapped_key": "02ccf030ae4370640e734730b8bd2d3c0eb5e06957f0d355ba1cec1da2006e8f71000000053a011a2bd1d55aef154faa023df98b875f2f9bfa28b900fca51f717f942b4d5547fbde4f205b1a1618a9415bace97410285788473e0146221b5349adcc77f25886fbb0a0919f152a67936e18dc57d37c",
+      "error": "decryption_failed"
+    }
+  ],
+  "rotation_rule": {
+    "about": "The log in membership-log.json (5 entries, a remove at index 4), against the current epoch's covered count.",
+    "last_remove_index": 4,
+    "cases": [
+      {
+        "covered_log": 0,
+        "must_rotate": true
+      },
+      {
+        "covered_log": 1,
+        "must_rotate": true
+      },
+      {
+        "covered_log": 2,
+        "must_rotate": true
+      },
+      {
+        "covered_log": 3,
+        "must_rotate": true
+      },
+      {
+        "covered_log": 4,
+        "must_rotate": true
+      },
+      {
+        "covered_log": 5,
+        "must_rotate": false
+      },
+      {
+        "covered_log": 6,
+        "must_rotate": false
+      }
+    ]
+  },
+  "keyring_export": {
+    "about": "CircleKeyring as kept in the phone's key store: u8 version (2) | lp(circle id) | u64 current epoch | per epoch, ascending: u64 epoch | key (32) | u64 covered. Version 1 has no covered count; it reads as 0, so a circle with a removal rotates once.",
+    "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+    "current_epoch": 2,
+    "covered_log": {
+      "1": 1,
+      "2": 5
+    },
+    "exported": "0200000022635f31353963376636306137626338363136343834356466343963633833323336620000000000000002000000000000000156bb7bfcb02748a336785b3de1e8e4c57f14e3b08d6dedcb03dd2b93a5c90c2100000000000000010000000000000002b3e7e0c367b6e32ce2e0f0654675695b984f8c16f4dcb02826c1d45852107d9c0000000000000005",
+    "version_1_exported": "0100000022635f31353963376636306137626338363136343834356466343963633833323336620000000000000002000000000000000156bb7bfcb02748a336785b3de1e8e4c57f14e3b08d6dedcb03dd2b93a5c90c210000000000000002b3e7e0c367b6e32ce2e0f0654675695b984f8c16f4dcb02826c1d45852107d9c"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "about": "Email-code sign-in: how a phone normalises the address and the typed code before POST /v1/auth/email/start and /verify.",
+  "spec": "docs/protocol/README.md",
+  "made_by": "app/NooCore/Tests/NooCoreTests/ProtocolVectors.swift",
+  "encoding": "bytes are lowercase hex; text is UTF-8",
+  "emails": [
+    {
+      "input": "  Claire.Martin+noo@Example.FR ",
+      "normalised": "claire.martin+noo@example.fr"
+    },
+    {
+      "input": "mamie@exemple.fr",
+      "normalised": "mamie@exemple.fr"
+    },
+    {
+      "input": "no-at-sign.fr",
+      "normalised": null
+    },
+    {
+      "input": "two@@example.fr",
+      "normalised": null
+    },
+    {
+      "input": "a@b@example.fr",
+      "normalised": null
+    },
+    {
+      "input": "@example.fr",
+      "normalised": null
+    },
+    {
+      "input": "claire@example",
+      "normalised": null
+    },
+    {
+      "input": "claire@.example.fr",
+      "normalised": null
+    },
+    {
+      "input": "claire@example.fr.",
+      "normalised": null
+    },
+    {
+      "input": "claire martin@example.fr",
+      "normalised": null
+    },
+    {
+      "input": "claire<x>@example.fr",
+      "normalised": null
+    },
+    {
+      "input": "CLAIRE@EXAMPLE.FR",
+      "normalised": "claire@example.fr"
+    }
+  ],
+  "codes": [
+    {
+      "input": "123456",
+      "sent": "123456"
+    },
+    {
+      "input": "123 456",
+      "sent": "123456"
+    },
+    {
+      "input": "12-34-56",
+      "sent": "123456"
+    },
+    {
+      "input": " 123456\n",
+      "sent": "123456"
+    },
+    {
+      "input": "12345",
+      "sent": null
+    },
+    {
+      "input": "1234567",
+      "sent": null
+    },
+    {
+      "input": "12345a",
+      "sent": null
+    },
+    {
+      "input": "１２３４５６",
+      "sent": null
+    }
+  ],
+  "verify_body_example": {
+    "email": "claire.martin+noo@example.fr",
+    "code": "123456",
+    "device_public_key": "AszwMK5DcGQOc0cwuL0tPA614GlX8NNVuhzsHaIAbo9xBPn/sDdoxCnSpJlmFyup3p3ZCD8bXoZ3xbRrkLA2/+UbEeE36j5kHladE2+VqVggOfQB/jFx0LngC1zHq2kwTik=",
+    "age_15_plus": true,
+    "display_name": "Claire"
+  },
+  "verify_body_json": "{\"age_15_plus\":true,\"code\":\"123456\",\"device_public_key\":\"AszwMK5DcGQOc0cwuL0tPA614GlX8NNVuhzsHaIAbo9xBPn/sDdoxCnSpJlmFyup3p3ZCD8bXoZ3xbRrkLA2/+UbEeE36j5kHladE2+VqVggOfQB/jFx0LngC1zHq2kwTik=\",\"display_name\":\"Claire\",\"email\":\"claire.martin+noo@example.fr\"}",
+  "sign_in_body_json": "{\"code\":\"123456\",\"device_public_key\":\"AszwMK5DcGQOc0cwuL0tPA614GlX8NNVuhzsHaIAbo9xBPn/sDdoxCnSpJlmFyup3p3ZCD8bXoZ3xbRrkLA2/+UbEeE36j5kHladE2+VqVggOfQB/jFx0LngC1zHq2kwTik=\",\"email\":\"claire.martin+noo@example.fr\"}",
+  "under_15": "The phone confirms \"15 or over\" on the name screen, and sends nothing at all if the answer is no; age_15_plus is never false on the wire. The server keeps only the day it was answered (account.age_15_plus_confirmed_on).",
+  "first_name": "Since T371 a new account needs display_name and age_15_plus together (verify_body_json). The code alone (sign_in_body_json) signs in to an existing account; for a new address it answers 400 name_required, stores nothing and the code stays usable."
+}

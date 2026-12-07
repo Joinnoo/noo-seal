@@ -1,0 +1,29 @@
+{
+  "about": "D7 pairing words: h = SHA-256(\"noo.agent-pair.v1\" | secret | device card); words = WORDS[h[0..3]] from agent-words.txt, joined by one space. Cards here are layout-only (not valid keys). D10 one code: code = the first 50 bits of SHA-256(\"noo-pair:v1:\" | device card) in Crockford base32 (0-9, A-Z without I, L, O, U), five characters, a dash, five.",
+  "cases": [
+    {
+      "secret_b64url": "l2mbfMCg7YO3iyAC8OVwRu5WG-aUK-wlb-IBq7pVKp4",
+      "card_b64": "ArcKFO4eFdeqlL2BDsBvTLd6NG6PM672v+rj18RELXqTBFrPFwdM0f94zuih8EFhfr5QMCPV0L4lVGFaujFXRbmx64ZltaxbfX+m76QePwEFKrUwc1mPSg2OaXYu5eflJmw=",
+      "words": "barrel monkey camel silver",
+      "code": "NV5WR-0J15G"
+    },
+    {
+      "secret_b64url": "WxFhjC5EAnh30M0JIe0Wa58Xb1BYf8kedTTdKUbbd9Y",
+      "card_b64": "AuwxaC/eVhkXlS/3inqK3v/Q/rw3LdJocZFsRsYwOBtFBHfSFjhS2qvftvUa7eWabCeSH6necHhAVSYQY9ucgsXS7UaufZxQGr6a2YJhTwetDE3A8q3Ju1AE6ksgk2vWsGA=",
+      "words": "camel castle squirrel honey",
+      "code": "VYG9E-726MH"
+    },
+    {
+      "secret_b64url": "NSJNDTRl106FX41poTbnnHROo1pnXTOTNgoyfL9jWaI",
+      "card_b64": "AoROzAgWTi6rJ2NKmt7hr6ZZnliVcOcZeE4IDOdH/A5FBNVetGH2OA2OYCGiCoV2OjxuiZVPkBCVcN2lz8YOTL7NELcFTgfXvH+j5DMqkzPgDWUd+ZbEAKRJxxk7IdrN9W0=",
+      "words": "cricket parrot blanket table",
+      "code": "5FKPM-F13MH"
+    },
+    {
+      "secret_b64url": "4NmsfTcZ0E09aLxGNJiwiJcjxOcMNUnUNoHdiZa3F38",
+      "card_b64": "AoRLacTVTMJkvC2ttrtw9TvBI76vwPWNge2M1KB8JKWnBD9kV6BgOwRXQ6t7usisYtwF89NUVZp9xZNFUEjbhOeWv8oeVSr4q2uHVnwUoi3RuYRTHiP+mkxYseB8qLXJ/sc=",
+      "words": "pencil alarm oasis canvas",
+      "code": "HTG22-S3BHP"
+    }
+  ]
+}

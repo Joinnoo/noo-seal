@@ -1,0 +1,5 @@
+noo-seal: the encryption of Noo's circles, for agents and anyone who wants to check it
+Copyright 2026 Noo (joinnoo.com)
+
+This product includes software developed by the Go Authors (golang.org/x/crypto, golang.org/x/sys; BSD-3-Clause)
+and rsc.io/qr (BSD-3-Clause).
