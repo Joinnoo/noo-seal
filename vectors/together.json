@@ -1,0 +1,335 @@
+{
+  "about": "G1: polls, lists and members' pins in a circle's chat. Chat kinds 3 (tool), 4 (tool update) and 5 (pin); the cells are post-once's tools.",
+  "spec": "docs/protocol/discussions.md#doing-things-together",
+  "made_by": "app/NooCore/Tests/NooCoreTests/TogetherVectors.swift",
+  "encoding": "bodies are lowercase hex; times are ms since 1970",
+  "circle_id": "c_7ddfe9c61503cdaffb84db9338eedafe",
+  "messages": [
+    {
+      "name": "claire-hello",
+      "id": "m_4cf87b7278ea10d8b9a5e191728dafca",
+      "kind": 1,
+      "author": "a_claire",
+      "ref": "",
+      "created_ms": 1764000000100,
+      "loud": true,
+      "body": "7b2274657874223a22426f6e6a6f757220c3a020746f75732021227d"
+    },
+    {
+      "name": "claire-asks",
+      "id": "m_6ffb5bc269215879b54cd0b8ae1d3944",
+      "kind": 3,
+      "author": "a_claire",
+      "ref": "",
+      "created_ms": 1764000000200,
+      "loud": true,
+      "body": "7b2263656c6c73223a7b226f776e65722e6f7074696f6e73223a5b224f7569222c224e6f6e225d2c226f776e65722e7175657374696f6e223a2244696d616e636865206d696469206368657a204d616d6965203f227d2c22746f6f6c223a22706f6c6c222c2276657273696f6e223a317d"
+    },
+    {
+      "name": "papa-says-yes",
+      "id": "m_5f8bff15409568b9c28b8b9638feb976",
+      "kind": 4,
+      "author": "a_papa",
+      "ref": "m_6ffb5bc269215879b54cd0b8ae1d3944",
+      "created_ms": 1764000000300,
+      "loud": false,
+      "body": "7b22736574223a7b226d652e766f7465223a307d7d"
+    },
+    {
+      "name": "hugo-says-no",
+      "id": "m_803a25d1e4b0bd2b7418f270fc0c7ab4",
+      "kind": 4,
+      "author": "a_hugo",
+      "ref": "m_6ffb5bc269215879b54cd0b8ae1d3944",
+      "created_ms": 1764000000310,
+      "loud": false,
+      "body": "7b22736574223a7b226d652e766f7465223a317d7d"
+    },
+    {
+      "name": "hugo-changes-his-mind",
+      "id": "m_e1b6715e6496668c7cafedb35b62a770",
+      "kind": 4,
+      "author": "a_hugo",
+      "ref": "m_6ffb5bc269215879b54cd0b8ae1d3944",
+      "created_ms": 1764000000320,
+      "loud": false,
+      "body": "7b22736574223a7b226d652e766f7465223a307d7d"
+    },
+    {
+      "name": "nathalie-says-no",
+      "id": "m_ba6dfe31d21bdd5cf80fbdcbbcaca861",
+      "kind": 4,
+      "author": "a_nathalie",
+      "ref": "m_6ffb5bc269215879b54cd0b8ae1d3944",
+      "created_ms": 1764000000330,
+      "loud": false,
+      "body": "7b22736574223a7b226d652e766f7465223a317d7d"
+    },
+    {
+      "name": "nathalie-takes-it-back",
+      "id": "m_9fb699d53125084b46d3837a57d0f7a5",
+      "kind": 4,
+      "author": "a_nathalie",
+      "ref": "m_6ffb5bc269215879b54cd0b8ae1d3944",
+      "created_ms": 1764000000340,
+      "loud": false,
+      "body": "7b22736574223a7b226d652e766f7465223a6e756c6c7d7d"
+    },
+    {
+      "name": "papa-tries-to-close",
+      "id": "m_bdf663a05b134420a76ad941da704eb1",
+      "kind": 4,
+      "author": "a_papa",
+      "ref": "m_6ffb5bc269215879b54cd0b8ae1d3944",
+      "created_ms": 1764000000350,
+      "loud": false,
+      "body": "7b22736574223a7b226f776e65722e636c6f736564223a747275657d7d"
+    },
+    {
+      "name": "claire-closes",
+      "id": "m_b03fd158e767303ac9de6b21a285b92d",
+      "kind": 4,
+      "author": "a_claire",
+      "ref": "m_6ffb5bc269215879b54cd0b8ae1d3944",
+      "created_ms": 1764000000400,
+      "loud": false,
+      "body": "7b22736574223a7b226f776e65722e636c6f736564223a747275657d7d"
+    },
+    {
+      "name": "papa-votes-too-late",
+      "id": "m_ab722a341fe33b228a62723660aa47be",
+      "kind": 4,
+      "author": "a_papa",
+      "ref": "m_6ffb5bc269215879b54cd0b8ae1d3944",
+      "created_ms": 1764000000410,
+      "loud": false,
+      "body": "7b22736574223a7b226d652e766f7465223a317d7d"
+    },
+    {
+      "name": "nathalie-lists",
+      "id": "m_02328c867ddf0e40415dff7b791e7464",
+      "kind": 3,
+      "author": "a_nathalie",
+      "ref": "",
+      "created_ms": 1764000000500,
+      "loud": true,
+      "body": "7b2263656c6c73223a7b22616e792e6974656d2e303030223a224c652066726f6d616765222c22616e792e6974656d2e303031223a224c65207061696e222c22616e792e6974656d2e303032223a224c652076696e222c226f776e65722e7469746c65223a22517569206170706f7274652071756f69227d2c22746f6f6c223a226c697374222c2276657273696f6e223a317d"
+    },
+    {
+      "name": "hugo-ticks-the-cheese",
+      "id": "m_60023eada517cc858e05f9ca0899db77",
+      "kind": 4,
+      "author": "a_hugo",
+      "ref": "m_02328c867ddf0e40415dff7b791e7464",
+      "created_ms": 1764000000600,
+      "loud": false,
+      "body": "7b22736574223a7b22636c61696d2e646f6e652e303030223a747275657d7d"
+    },
+    {
+      "name": "papa-ticks-it-too",
+      "id": "m_772791cd5ee8b8b4b8f67399eae8a53a",
+      "kind": 4,
+      "author": "a_papa",
+      "ref": "m_02328c867ddf0e40415dff7b791e7464",
+      "created_ms": 1764000000610,
+      "loud": false,
+      "body": "7b22736574223a7b22636c61696d2e646f6e652e303030223a747275657d7d"
+    },
+    {
+      "name": "papa-adds-gherkins",
+      "id": "m_30038145489001f26efc90fd7001b6be",
+      "kind": 4,
+      "author": "a_papa",
+      "ref": "m_02328c867ddf0e40415dff7b791e7464",
+      "created_ms": 1764000000620,
+      "loud": false,
+      "body": "7b22736574223a7b22616e792e6974656d2e313736343030303030303632302d613162326333223a224c657320636f726e6963686f6e73227d7d"
+    },
+    {
+      "name": "papa-ticks-the-gherkins",
+      "id": "m_f9623417ef5ed039f0d841f2a54e9796",
+      "kind": 4,
+      "author": "a_papa",
+      "ref": "m_02328c867ddf0e40415dff7b791e7464",
+      "created_ms": 1764000000630,
+      "loud": false,
+      "body": "7b22736574223a7b22636c61696d2e646f6e652e313736343030303030303632302d613162326333223a747275657d7d"
+    },
+    {
+      "name": "claire-removes-the-wine",
+      "id": "m_410092a0c9a1e776b1451f09446c5e30",
+      "kind": 4,
+      "author": "a_claire",
+      "ref": "m_02328c867ddf0e40415dff7b791e7464",
+      "created_ms": 1764000000640,
+      "loud": false,
+      "body": "7b22736574223a7b22616e792e6974656d2e303032223a6e756c6c7d7d"
+    },
+    {
+      "name": "hugo-ticks-the-bread",
+      "id": "m_894652268a05f0c62e6f11912841ec14",
+      "kind": 4,
+      "author": "a_hugo",
+      "ref": "m_02328c867ddf0e40415dff7b791e7464",
+      "created_ms": 1764000000645,
+      "loud": false,
+      "body": "7b22736574223a7b22636c61696d2e646f6e652e303031223a747275657d7d"
+    },
+    {
+      "name": "papa-cannot-untick-the-bread",
+      "id": "m_450ea76241afcda015ee790e34822599",
+      "kind": 4,
+      "author": "a_papa",
+      "ref": "m_02328c867ddf0e40415dff7b791e7464",
+      "created_ms": 1764000000646,
+      "loud": false,
+      "body": "7b22736574223a7b22636c61696d2e646f6e652e303031223a6e756c6c7d7d"
+    },
+    {
+      "name": "nathalie-unticks-the-cheese",
+      "id": "m_b2adad60ae81095dbc35a21f28a7316f",
+      "kind": 4,
+      "author": "a_nathalie",
+      "ref": "m_02328c867ddf0e40415dff7b791e7464",
+      "created_ms": 1764000000650,
+      "loud": false,
+      "body": "7b22736574223a7b22636c61696d2e646f6e652e303030223a6e756c6c7d7d"
+    },
+    {
+      "name": "claire-pins-hello",
+      "id": "m_f452036f24e3b1c75aa97937127fab60",
+      "kind": 5,
+      "author": "a_claire",
+      "ref": "m_4cf87b7278ea10d8b9a5e191728dafca",
+      "created_ms": 1764000000700,
+      "loud": false,
+      "body": "01"
+    },
+    {
+      "name": "papa-pins-the-poll",
+      "id": "m_bd76737d320149f8dcb2dde2622af99d",
+      "kind": 5,
+      "author": "a_papa",
+      "ref": "m_6ffb5bc269215879b54cd0b8ae1d3944",
+      "created_ms": 1764000000710,
+      "loud": false,
+      "body": "01"
+    },
+    {
+      "name": "hugo-unpins-hello",
+      "id": "m_2fefa1ed653205b6c6f65d3a9479ba21",
+      "kind": 5,
+      "author": "a_hugo",
+      "ref": "m_4cf87b7278ea10d8b9a5e191728dafca",
+      "created_ms": 1764000000720,
+      "loud": false,
+      "body": "00"
+    },
+    {
+      "name": "nathalie-pins-the-list",
+      "id": "m_3254af07470d2bb82b5c51a6b59f2eaa",
+      "kind": 5,
+      "author": "a_nathalie",
+      "ref": "m_02328c867ddf0e40415dff7b791e7464",
+      "created_ms": 1764000000730,
+      "loud": false,
+      "body": "01"
+    },
+    {
+      "name": "an-update-for-no-tool",
+      "id": "m_274cff424658baeaf791976e347dc44d",
+      "kind": 4,
+      "author": "a_hugo",
+      "ref": "m_c6c1ee71cfcb64b153964169c4f00ede",
+      "created_ms": 1764000000740,
+      "loud": false,
+      "body": "7b22736574223a7b226d652e766f7465223a307d7d"
+    },
+    {
+      "name": "a-pin-on-a-post-id",
+      "id": "m_dd82e9a7a603081bca00b8a88027e312",
+      "kind": 5,
+      "author": "a_hugo",
+      "ref": "p_40b997410310ee2c82b61bb9ef77ebbf",
+      "created_ms": 1764000000750,
+      "loud": false,
+      "body": "01"
+    }
+  ],
+  "fold": {
+    "reader": "a_papa",
+    "view_json": "{\"channels\":{\"\":[{\"id\":\"m_4cf87b7278ea10d8b9a5e191728dafca\",\"kind\":\"root\"},{\"id\":\"m_6ffb5bc269215879b54cd0b8ae1d3944\",\"kind\":\"tool\"},{\"id\":\"m_02328c867ddf0e40415dff7b791e7464\",\"kind\":\"tool\"}]},\"mentions\":[],\"pins\":[\"m_02328c867ddf0e40415dff7b791e7464\",\"m_6ffb5bc269215879b54cd0b8ae1d3944\"],\"reactions\":{},\"threads\":{}}",
+    "tools": {
+      "m_02328c867ddf0e40415dff7b791e7464": "{\"any\":{\"item.000\":\"Le fromage\",\"item.001\":\"Le pain\",\"item.1764000000620-a1b2c3\":\"Les cornichons\"},\"by\":\"a_nathalie\",\"claim\":{\"done.001\":{\"by\":\"a_hugo\",\"value\":true},\"done.1764000000620-a1b2c3\":{\"by\":\"a_papa\",\"value\":true}},\"id\":\"m_02328c867ddf0e40415dff7b791e7464\",\"me\":{},\"owner\":{\"title\":\"Qui apporte quoi\"},\"tool\":\"list\",\"version\":1}",
+      "m_6ffb5bc269215879b54cd0b8ae1d3944": "{\"any\":{},\"by\":\"a_claire\",\"claim\":{},\"id\":\"m_6ffb5bc269215879b54cd0b8ae1d3944\",\"me\":{\"vote\":{\"a_hugo\":0,\"a_papa\":0}},\"owner\":{\"closed\":true,\"options\":[\"Oui\",\"Non\"],\"question\":\"Dimanche midi chez Mamie ?\"},\"tool\":\"poll\",\"version\":1}"
+    }
+  },
+  "poll": {
+    "id": "m_6ffb5bc269215879b54cd0b8ae1d3944",
+    "question": "Dimanche midi chez Mamie ?",
+    "options": ["Oui", "Non"],
+    "votes": [
+      ["a_hugo", "a_papa"],
+      []
+    ],
+    "closed": true
+  },
+  "list": {
+    "id": "m_02328c867ddf0e40415dff7b791e7464",
+    "title": "Qui apporte quoi",
+    "items": [
+      {
+        "key": "000",
+        "text": "Le fromage",
+        "done_by": null
+      },
+      {
+        "key": "001",
+        "text": "Le pain",
+        "done_by": "a_hugo"
+      },
+      {
+        "key": "1764000000620-a1b2c3",
+        "text": "Les cornichons",
+        "done_by": "a_papa"
+      }
+    ]
+  },
+  "refused": [
+    {
+      "name": "a-tool-in-a-thread",
+      "kind": 3,
+      "thread": "m_4cf87b7278ea10d8b9a5e191728dafca",
+      "body": "7b2263656c6c73223a7b226f776e65722e6f7074696f6e73223a5b224f7569222c224e6f6e225d2c226f776e65722e7175657374696f6e223a224f7569203f227d2c22746f6f6c223a22706f6c6c222c2276657273696f6e223a317d",
+      "error": "bad_entry"
+    },
+    {
+      "name": "a-tool-that-isnt-a-record",
+      "kind": 3,
+      "thread": "",
+      "body": "7b2263656c6c73223a7b7d7d",
+      "error": "bad_entry"
+    },
+    {
+      "name": "an-update-that-isnt-json",
+      "kind": 4,
+      "thread": "",
+      "body": "6e6f7065",
+      "error": "bad_entry"
+    },
+    {
+      "name": "a-pin-of-two",
+      "kind": 5,
+      "thread": "",
+      "body": "02",
+      "error": "bad_entry"
+    },
+    {
+      "name": "an-empty-pin",
+      "kind": 5,
+      "thread": "",
+      "body": "",
+      "error": "bad_entry"
+    }
+  ]
+}

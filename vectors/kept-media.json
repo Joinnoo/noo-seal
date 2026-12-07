@@ -1,0 +1,17 @@
+{
+  "about": "The kept-media vault, on the phone only (never sent): <sha256>.noom is the blob as downloaded; <sha256>.kept is \"NOOK\" | 0x01 | nonce (12) | AES-256-GCM(item JSON) | tag (16) under the vault key, AAD = \"noo.kept.v1\" | sha256 (hex text). Item JSON: sorted keys, dates in milliseconds since 1970.",
+  "spec": "docs/protocol/README.md",
+  "made_by": "app/NooCore/Tests/NooCoreTests/ProtocolVectors.swift",
+  "encoding": "bytes are lowercase hex; text is UTF-8",
+  "cases": [
+    {
+      "name": "papa-photo-kept",
+      "vault_key": "4960b6758ff67cccb63beee5e2cfb4cffc3d267a7dfb172f672f7fcf835130ec",
+      "nonce": "35c26f249ba6fc4ed670424b",
+      "sha256": "63784310fc9b72ea9235f0af9013812a4bc027fe7ae9847726c5da8103b38f37",
+      "noom": "4e4f4f4d0100000010373dfe36598930e7dffa2568175b8fb891e4a75695a8a2e6e7b795af",
+      "item_json": "{\"authorID\":\"a_papa\",\"circleID\":\"c_family\",\"keptAt\":1790259200456,\"key\":{\"contentType\":\"image\\/jpeg\",\"fileKey\":\"e9ANC4zBygBJpBbWLORVwbRWzeKfxjcqXxh6cwKqw1A=\",\"plaintextSize\":12,\"sha256\":\"63784310fc9b72ea9235f0af9013812a4bc027fe7ae9847726c5da8103b38f37\"},\"postID\":\"p_kept\",\"postedAt\":1790000000123}",
+      "kept": "4e4f4f4b0135c26f249ba6fc4ed670424bcf895052b6d6a161f67ccc714e538108b9abd0087c7ad3469538455cbb9dd628e10268de2f3f6f111beb8a921fb2af556f6998f376336c97a11e0ce9a45389ef581d4c7cd273a4a23cea722de07b48e723de133ac372cb1dc20cc0969676018497266552ab37d9b16e6e8f162c211976656e44643da37ce1ca9fb0f8e0ea1a133bb776105b537c15bcefee701efde848f9bdf3cde3f65b4a79c6331cbf2ed8edae5127210b1b79a2c6d2a82f978f6214bf37549d11e700d33b24446ab297ef2dcdee6aec4d40bbb01a31baaab904073ac637275a25d3774ea0e89e3666b5569d17fb6970670d3ebec5a6b57c1b40851e2589f89c729c9441cdff222af315ab987e1f86b3dd082be2fbbbb87747b1e2f03fa323304da9aa4d24531bd4b963812c3c378dd8406e1544a9962e5aad76e6e2fc245029f916c994d9"
+    }
+  ]
+}

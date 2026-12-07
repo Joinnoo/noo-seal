@@ -1,0 +1,196 @@
+{
+  "about": "Refused: good seals (epoch-seal.json, post-envelope.json) and blobs (media.json) changed the way a hostile server or a broken disk could. Open each seal with a keyring for its circle_id holding epoch_key_1 and epoch_key_2, and binding as the author (empty: none); open each blob with a media key of its file_key, sha256 and plaintext_size. Each must fail with its error.",
+  "spec": "docs/protocol/README.md",
+  "made_by": "app/NooCore/Tests/NooCoreTests/ProtocolVectors.swift",
+  "encoding": "bytes are lowercase hex; text is UTF-8",
+  "epoch_key_1": "56bb7bfcb02748a336785b3de1e8e4c57f14e3b08d6dedcb03dd2b93a5c90c21",
+  "epoch_key_2": "b3e7e0c367b6e32ce2e0f0654675695b984f8c16f4dcb02826c1d45852107d9c",
+  "seals": [
+    {
+      "name": "tag-flipped",
+      "kind": "post",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "binding": "a_claire",
+      "sealed": "4e4f4f500100000001b6bf2cf0ceee465d34b7b9f49e72682a0013ff77948871a35162d2edac8ef9908150c81465d63c16df8ce34c0aa5d8f28f58096a57488793ae8e5f3a12c75204009a0ad71dc22285ffd5d6068ffc72736877c8a85f940326ff5a0c83b44d7c510136f131c35668d196e519ade2fb9e8659bcba8cf0b88928473bb3ee9c12bdaa4ea379d1689ff71eaa733c6973b9b7ebcd998cdb5bf548c7a452825732290560ac7b4a102bc73c20cf79adf80c95046df20e349918166f1a4a91ce7fd75ac0c355676f8d14acc798d665b07d1d01ce10f7395a0397923e1fc41ba72ff2c779b7be4aaf7e8c325f396e882869dd695368364d26ff10636dbcaf7cd495ddb88abf44cf250e5269315489033e58334144a1054d54322630e96507",
+      "error": "decryption_failed"
+    },
+    {
+      "name": "ciphertext-flipped",
+      "kind": "post",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "binding": "a_claire",
+      "sealed": "4e4f4f500100000001b6bf2cf0ceee465d34b7b9f49e72682a0013ff77948871a35162d2edac8ef9908150c81465d63c16df8ce34c0ba5d8f28f58096a57488793ae8e5f3a12c75204009a0ad71dc22285ffd5d6068ffc72736877c8a85f940326ff5a0c83b44d7c510136f131c35668d196e519ade2fb9e8659bcba8cf0b88928473bb3ee9c12bdaa4ea379d1689ff71eaa733c6973b9b7ebcd998cdb5bf548c7a452825732290560ac7b4a102bc73c20cf79adf80c95046df20e349918166f1a4a91ce7fd75ac0c355676f8d14acc798d665b07d1d01ce10f7395a0397923e1fc41ba72ff2c779b7be4aaf7e8c325f396e882869dd695368364d26ff10636dbcaf7cd495ddb88abf44cf250e5269315489033e58334144a1054d54322630e96506",
+      "error": "decryption_failed"
+    },
+    {
+      "name": "salt-flipped",
+      "kind": "post",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "binding": "a_claire",
+      "sealed": "4e4f4f500100000001b7bf2cf0ceee465d34b7b9f49e72682a0013ff77948871a35162d2edac8ef9908150c81465d63c16df8ce34c0aa5d8f28f58096a57488793ae8e5f3a12c75204009a0ad71dc22285ffd5d6068ffc72736877c8a85f940326ff5a0c83b44d7c510136f131c35668d196e519ade2fb9e8659bcba8cf0b88928473bb3ee9c12bdaa4ea379d1689ff71eaa733c6973b9b7ebcd998cdb5bf548c7a452825732290560ac7b4a102bc73c20cf79adf80c95046df20e349918166f1a4a91ce7fd75ac0c355676f8d14acc798d665b07d1d01ce10f7395a0397923e1fc41ba72ff2c779b7be4aaf7e8c325f396e882869dd695368364d26ff10636dbcaf7cd495ddb88abf44cf250e5269315489033e58334144a1054d54322630e96506",
+      "error": "decryption_failed"
+    },
+    {
+      "name": "gcm-nonce-flipped",
+      "kind": "post",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "binding": "a_claire",
+      "sealed": "4e4f4f500100000001b6bf2cf0ceee465d34b7b9f49e72682a0013ff77948871a35162d2edac8ef9908050c81465d63c16df8ce34c0aa5d8f28f58096a57488793ae8e5f3a12c75204009a0ad71dc22285ffd5d6068ffc72736877c8a85f940326ff5a0c83b44d7c510136f131c35668d196e519ade2fb9e8659bcba8cf0b88928473bb3ee9c12bdaa4ea379d1689ff71eaa733c6973b9b7ebcd998cdb5bf548c7a452825732290560ac7b4a102bc73c20cf79adf80c95046df20e349918166f1a4a91ce7fd75ac0c355676f8d14acc798d665b07d1d01ce10f7395a0397923e1fc41ba72ff2c779b7be4aaf7e8c325f396e882869dd695368364d26ff10636dbcaf7cd495ddb88abf44cf250e5269315489033e58334144a1054d54322630e96506",
+      "error": "decryption_failed"
+    },
+    {
+      "name": "served-in-another-circle",
+      "kind": "post",
+      "circle_id": "c_d2c7bfd3377293302f5565cdb955cf8e",
+      "binding": "a_claire",
+      "sealed": "4e4f4f500100000001b6bf2cf0ceee465d34b7b9f49e72682a0013ff77948871a35162d2edac8ef9908150c81465d63c16df8ce34c0aa5d8f28f58096a57488793ae8e5f3a12c75204009a0ad71dc22285ffd5d6068ffc72736877c8a85f940326ff5a0c83b44d7c510136f131c35668d196e519ade2fb9e8659bcba8cf0b88928473bb3ee9c12bdaa4ea379d1689ff71eaa733c6973b9b7ebcd998cdb5bf548c7a452825732290560ac7b4a102bc73c20cf79adf80c95046df20e349918166f1a4a91ce7fd75ac0c355676f8d14acc798d665b07d1d01ce10f7395a0397923e1fc41ba72ff2c779b7be4aaf7e8c325f396e882869dd695368364d26ff10636dbcaf7cd495ddb88abf44cf250e5269315489033e58334144a1054d54322630e96506",
+      "error": "decryption_failed"
+    },
+    {
+      "name": "served-as-another-author",
+      "kind": "post",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "binding": "a_papa",
+      "sealed": "4e4f4f500100000001b6bf2cf0ceee465d34b7b9f49e72682a0013ff77948871a35162d2edac8ef9908150c81465d63c16df8ce34c0aa5d8f28f58096a57488793ae8e5f3a12c75204009a0ad71dc22285ffd5d6068ffc72736877c8a85f940326ff5a0c83b44d7c510136f131c35668d196e519ade2fb9e8659bcba8cf0b88928473bb3ee9c12bdaa4ea379d1689ff71eaa733c6973b9b7ebcd998cdb5bf548c7a452825732290560ac7b4a102bc73c20cf79adf80c95046df20e349918166f1a4a91ce7fd75ac0c355676f8d14acc798d665b07d1d01ce10f7395a0397923e1fc41ba72ff2c779b7be4aaf7e8c325f396e882869dd695368364d26ff10636dbcaf7cd495ddb88abf44cf250e5269315489033e58334144a1054d54322630e96506",
+      "error": "decryption_failed"
+    },
+    {
+      "name": "epoch-relabelled-1-to-2",
+      "kind": "post",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "binding": "a_claire",
+      "sealed": "4e4f4f500100000002b6bf2cf0ceee465d34b7b9f49e72682a0013ff77948871a35162d2edac8ef9908150c81465d63c16df8ce34c0aa5d8f28f58096a57488793ae8e5f3a12c75204009a0ad71dc22285ffd5d6068ffc72736877c8a85f940326ff5a0c83b44d7c510136f131c35668d196e519ade2fb9e8659bcba8cf0b88928473bb3ee9c12bdaa4ea379d1689ff71eaa733c6973b9b7ebcd998cdb5bf548c7a452825732290560ac7b4a102bc73c20cf79adf80c95046df20e349918166f1a4a91ce7fd75ac0c355676f8d14acc798d665b07d1d01ce10f7395a0397923e1fc41ba72ff2c779b7be4aaf7e8c325f396e882869dd695368364d26ff10636dbcaf7cd495ddb88abf44cf250e5269315489033e58334144a1054d54322630e96506",
+      "error": "decryption_failed"
+    },
+    {
+      "name": "epoch-relabelled-to-one-not-held",
+      "kind": "post",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "binding": "a_claire",
+      "sealed": "4e4f4f500100000003b6bf2cf0ceee465d34b7b9f49e72682a0013ff77948871a35162d2edac8ef9908150c81465d63c16df8ce34c0aa5d8f28f58096a57488793ae8e5f3a12c75204009a0ad71dc22285ffd5d6068ffc72736877c8a85f940326ff5a0c83b44d7c510136f131c35668d196e519ade2fb9e8659bcba8cf0b88928473bb3ee9c12bdaa4ea379d1689ff71eaa733c6973b9b7ebcd998cdb5bf548c7a452825732290560ac7b4a102bc73c20cf79adf80c95046df20e349918166f1a4a91ce7fd75ac0c355676f8d14acc798d665b07d1d01ce10f7395a0397923e1fc41ba72ff2c779b7be4aaf7e8c325f396e882869dd695368364d26ff10636dbcaf7cd495ddb88abf44cf250e5269315489033e58334144a1054d54322630e96506",
+      "error": "missing_epoch_key"
+    },
+    {
+      "name": "last-byte-cut",
+      "kind": "post",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "binding": "a_claire",
+      "sealed": "4e4f4f500100000001b6bf2cf0ceee465d34b7b9f49e72682a0013ff77948871a35162d2edac8ef9908150c81465d63c16df8ce34c0aa5d8f28f58096a57488793ae8e5f3a12c75204009a0ad71dc22285ffd5d6068ffc72736877c8a85f940326ff5a0c83b44d7c510136f131c35668d196e519ade2fb9e8659bcba8cf0b88928473bb3ee9c12bdaa4ea379d1689ff71eaa733c6973b9b7ebcd998cdb5bf548c7a452825732290560ac7b4a102bc73c20cf79adf80c95046df20e349918166f1a4a91ce7fd75ac0c355676f8d14acc798d665b07d1d01ce10f7395a0397923e1fc41ba72ff2c779b7be4aaf7e8c325f396e882869dd695368364d26ff10636dbcaf7cd495ddb88abf44cf250e5269315489033e58334144a1054d54322630e965",
+      "error": "decryption_failed"
+    },
+    {
+      "name": "only-header-nonce-and-tag-minus-one",
+      "kind": "post",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "binding": "a_claire",
+      "sealed": "4e4f4f500100000001b6bf2cf0ceee465d34b7b9f49e72682a0013ff77948871a35162d2edac8ef9908150c81465d63c16df8ce34c0aa5d8f28f58096a57488793ae8e5f",
+      "error": "bad_format"
+    },
+    {
+      "name": "circle-name-passed-off-as-a-post",
+      "kind": "post",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "binding": "",
+      "sealed": "4e4f4f5001000000018d4fc4bf7caff8c15bbede09f3165d0d1bda9b68c7ccc885a42d9bacdb9b1f33ab55d852787163377e9820b39dcc315fedac349e5ff10a0516f8b2bf0e27ad54310efc2ff79ba53379f31a0aff8651b7d792afb68a",
+      "error": "decryption_failed"
+    },
+    {
+      "name": "post-opened-as-a-circle-name",
+      "kind": "circle-meta",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "binding": "",
+      "sealed": "4e4f4f500100000001b6bf2cf0ceee465d34b7b9f49e72682a0013ff77948871a35162d2edac8ef9908150c81465d63c16df8ce34c0aa5d8f28f58096a57488793ae8e5f3a12c75204009a0ad71dc22285ffd5d6068ffc72736877c8a85f940326ff5a0c83b44d7c510136f131c35668d196e519ade2fb9e8659bcba8cf0b88928473bb3ee9c12bdaa4ea379d1689ff71eaa733c6973b9b7ebcd998cdb5bf548c7a452825732290560ac7b4a102bc73c20cf79adf80c95046df20e349918166f1a4a91ce7fd75ac0c355676f8d14acc798d665b07d1d01ce10f7395a0397923e1fc41ba72ff2c779b7be4aaf7e8c325f396e882869dd695368364d26ff10636dbcaf7cd495ddb88abf44cf250e5269315489033e58334144a1054d54322630e96506",
+      "error": "bad_format"
+    },
+    {
+      "name": "circle-name-tag-flipped",
+      "kind": "circle-meta",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "binding": "",
+      "sealed": "4e4f4f4301000000018d4fc4bf7caff8c15bbede09f3165d0d1bda9b68c7ccc885a42d9bacdb9b1f33ab55d852787163377e9820b39dcc315fedac349e5ff10a0516f8b2bf0e27ad54310efc2ff79ba53379f31a0aff8651b7d792afb68b",
+      "error": "decryption_failed"
+    },
+    {
+      "name": "circle-name-served-in-another-circle",
+      "kind": "circle-meta",
+      "circle_id": "c_d2c7bfd3377293302f5565cdb955cf8e",
+      "binding": "",
+      "sealed": "4e4f4f4301000000018d4fc4bf7caff8c15bbede09f3165d0d1bda9b68c7ccc885a42d9bacdb9b1f33ab55d852787163377e9820b39dcc315fedac349e5ff10a0516f8b2bf0e27ad54310efc2ff79ba53379f31a0aff8651b7d792afb68a",
+      "error": "decryption_failed"
+    }
+  ],
+  "blobs": [
+    {
+      "name": "chunks-swapped",
+      "blob": "4e4f4f4d0100000010903b7d0a61d1262f552dca288c1761f5e3a1b078170f90bba07d42369f4c4187091bad5d93dbb3e59c594977bc32ba2f9be3849748e54a6d36dfd316b8aecb48",
+      "file_key": "b7af31ac50ce28caae8db564f962482c415c4595b603ae9648888a57ebe540e3",
+      "sha256": "2edad52e0dd010acd1c4dcd1dbca819fa8cc085a1e71ecfe1cccce41db157287",
+      "plaintext_size": 32,
+      "error": "decryption_failed"
+    },
+    {
+      "name": "last-chunk-dropped",
+      "blob": "4e4f4f4d0100000010091bad5d93dbb3e59c594977bc32ba2f9be3849748e54a6d36dfd316b8aecb48",
+      "file_key": "b7af31ac50ce28caae8db564f962482c415c4595b603ae9648888a57ebe540e3",
+      "sha256": "10259275c19e75a50467f277c150a95ff4311ebff803c487e1144d261d0d066c",
+      "plaintext_size": 16,
+      "error": "decryption_failed"
+    },
+    {
+      "name": "half-chunk-dropped",
+      "blob": "4e4f4f4d010000001025d3a8fb0a22e82fde0cd72b659c1bb6a98dbf84e9b141661c038fd6926a57e46a720be778defb47c87a2ca5a1c6b0dc6a0d96ad9a54ec1d31c9ce89eca28fa6",
+      "file_key": "75f8762b9d908a3d9d2f5ff4e5eeb39231eaa42cb2a1a90eb53ddd880378dfb1",
+      "sha256": "d599debd03bb1e2ebbfc09a740d144dcd4a880b0ab07b4861afc185bfeba34e4",
+      "plaintext_size": 32,
+      "error": "decryption_failed"
+    },
+    {
+      "name": "chunk-repeated-at-the-end",
+      "blob": "4e4f4f4d0100000010091bad5d93dbb3e59c594977bc32ba2f9be3849748e54a6d36dfd316b8aecb48903b7d0a61d1262f552dca288c1761f5e3a1b078170f90bba07d42369f4c4187903b7d0a61d1262f552dca288c1761f5e3a1b078170f90bba07d42369f4c4187",
+      "file_key": "b7af31ac50ce28caae8db564f962482c415c4595b603ae9648888a57ebe540e3",
+      "sha256": "bb1d4baaa52166f1c66cbd0770d158fcd10a2371b2889e87a84e99ea74e99dda",
+      "plaintext_size": 48,
+      "error": "decryption_failed"
+    },
+    {
+      "name": "tag-flipped",
+      "blob": "4e4f4f4d0100000010091bad5d93dbb3e59c594977bc32ba2f9be3849748e54a6d36dfd316b8aecb48903b7d0a61d1262f552dca288c1761f5e3a1b078170f90bba07d42369f4c4186",
+      "file_key": "b7af31ac50ce28caae8db564f962482c415c4595b603ae9648888a57ebe540e3",
+      "sha256": "91f77c83d22e3d0a4c51311e6ca124465e153b6c332f124c51c629806a5ea8a3",
+      "plaintext_size": 32,
+      "error": "decryption_failed"
+    },
+    {
+      "name": "first-chunk-flipped",
+      "blob": "4e4f4f4d0100000010081bad5d93dbb3e59c594977bc32ba2f9be3849748e54a6d36dfd316b8aecb48903b7d0a61d1262f552dca288c1761f5e3a1b078170f90bba07d42369f4c4187",
+      "file_key": "b7af31ac50ce28caae8db564f962482c415c4595b603ae9648888a57ebe540e3",
+      "sha256": "3f18aab833ec683d885bd48a875ca75f8843e1e15cbbbcec9260b1c549c0f1af",
+      "plaintext_size": 32,
+      "error": "decryption_failed"
+    },
+    {
+      "name": "chunk-size-relabelled",
+      "blob": "4e4f4f4d0100000020091bad5d93dbb3e59c594977bc32ba2f9be3849748e54a6d36dfd316b8aecb48903b7d0a61d1262f552dca288c1761f5e3a1b078170f90bba07d42369f4c4187",
+      "file_key": "b7af31ac50ce28caae8db564f962482c415c4595b603ae9648888a57ebe540e3",
+      "sha256": "f70d22cdfea0dcb8c63479ccb380283cfd35cc851a583fddea61ddc7d33803aa",
+      "plaintext_size": 32,
+      "error": "bad_format"
+    },
+    {
+      "name": "another-blob-under-this-key",
+      "blob": "4e4f4f4d010000001025d3a8fb0a22e82fde0cd72b659c1bb6a98dbf84e9b141661c038fd6926a57e46a720be778defb47c87a2ca5a1c6b0dc6a0d96ad9a54ec1d31c9ce89eca28fa64943fcddbc21576812d5d5174ecc96030b75cc99cc116299",
+      "file_key": "b7af31ac50ce28caae8db564f962482c415c4595b603ae9648888a57ebe540e3",
+      "sha256": "45e9d06fd9dc741b1b9d198039fb3770807505dd12182847aab3a16875466112",
+      "plaintext_size": 32,
+      "error": "decryption_failed"
+    },
+    {
+      "name": "other-file-key",
+      "blob": "4e4f4f4d0100000010091bad5d93dbb3e59c594977bc32ba2f9be3849748e54a6d36dfd316b8aecb48903b7d0a61d1262f552dca288c1761f5e3a1b078170f90bba07d42369f4c4187",
+      "file_key": "75f8762b9d908a3d9d2f5ff4e5eeb39231eaa42cb2a1a90eb53ddd880378dfb1",
+      "sha256": "45e9d06fd9dc741b1b9d198039fb3770807505dd12182847aab3a16875466112",
+      "plaintext_size": 32,
+      "error": "decryption_failed"
+    }
+  ]
+}

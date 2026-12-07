@@ -1,0 +1,82 @@
+{
+  "about": "Circle portraits (T2, docs/protocol/circle-portrait.md): sealed like epoch-seal.json with magic \"NOON\" and info \"noo.circle-portrait.v1\", binding string(\"portrait\") (u32 BE length | UTF-8), so AAD = header (41) | string circle id | lp(binding). Plaintext: u8 1 | lp(portrait JSON) | lp(zeros), a multiple of 256 bytes. Portrait JSON: sorted keys, omitted when empty, photo as standard base64, slashes escaped (\"\\/\"); no photo is a removed photo. circle_notes: chat kind 10's bodies (sorted keys), quiet, channel/thread/ref \"\"; shown false = kept and shown nowhere.",
+  "spec": "docs/protocol/README.md",
+  "made_by": "app/NooCore/Tests/NooCoreTests/ProtocolVectors.swift",
+  "encoding": "bytes are lowercase hex; text is UTF-8",
+  "cases": [
+    {
+      "name": "photo-by-claire",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "epoch": 2,
+      "epoch_key": "b3e7e0c367b6e32ce2e0f0654675695b984f8c16f4dcb02826c1d45852107d9c",
+      "salt": "0b23a5d74a87f8c1abba9f6324c87753e47fbcaab758b13f9ef688de0720de3b",
+      "gcm_nonce": "a844681089aa29359c6743cb",
+      "by": "a_claire",
+      "photo": "ffd8ffe000104a46494600010100000100010000fbefbeffd9",
+      "portrait_json": "{\"by\":\"a_claire\",\"photo\":\"/9j/4AAQSkZJRgABAQAAAQABAAD7777/2Q==\"}",
+      "plaintext": "01000000407b226279223a22615f636c61697265222c2270686f746f223a222f396a2f34414151536b5a4a526741424151414141514142414144373737372f32513d3d227d000000b7000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "binding": "00000008706f727472616974",
+      "aad": "4e4f4f4e01000000020b23a5d74a87f8c1abba9f6324c87753e47fbcaab758b13f9ef688de0720de3b00000022635f31353963376636306137626338363136343834356466343963633833323336620000000c00000008706f727472616974",
+      "sealed": "4e4f4f4e01000000020b23a5d74a87f8c1abba9f6324c87753e47fbcaab758b13f9ef688de0720de3ba844681089aa29359c6743cbee6e5be6c7eaccd3e4eee20ee99decf9f7ec93a37dccfffae6d279dce67e47fc77b022716b80a186f429b9418ee2c19d7c0cfdfc833a3616aa3af91674ad5a93fe00e7629d9a3a7f521b94cdc6192aff944706b4ba360fb2a9c4adee5ff15f290df07b6b53598222503929065ccb7bae74785f3a5305e108a2804d046c352b82e976bc078003f43bb6acfb72634885c0a6f80e79c77db5bc620e2ecf526e109e8fc0f7d22511f4361bc5d0d09016c976a15ffae5a60ae91f4da2071d04686762e5b373ff6cdebe882da21a08b655eb34fac2991d8409aada5e7c5e3fe512d444028953422ba9921dd40dc088ada910030c1c7173f2f1ef99584ad47e53fe8dfbc2ddb7d9934bb1d7cf85afd2599d0026"
+    },
+    {
+      "name": "removed-by-mamie",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "epoch": 1,
+      "epoch_key": "56bb7bfcb02748a336785b3de1e8e4c57f14e3b08d6dedcb03dd2b93a5c90c21",
+      "salt": "1b22f3282a9c16892a0acd3645f9c137e25c77cd873325affa84c9460a39605a",
+      "gcm_nonce": "27aaddcbf196463352ef152d",
+      "by": "a_mamie",
+      "photo": "",
+      "portrait_json": "{\"by\":\"a_mamie\"}",
+      "plaintext": "01000000107b226279223a22615f6d616d6965227d000000e7000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "binding": "00000008706f727472616974",
+      "aad": "4e4f4f4e01000000011b22f3282a9c16892a0acd3645f9c137e25c77cd873325affa84c9460a39605a00000022635f31353963376636306137626338363136343834356466343963633833323336620000000c00000008706f727472616974",
+      "sealed": "4e4f4f4e01000000011b22f3282a9c16892a0acd3645f9c137e25c77cd873325affa84c9460a39605a27aaddcbf196463352ef152d7ab9dd3bcb1b9e758f7bf15eae26776aa08f1dd86c082bf8378a44d3a81b31068862542b408c82297f046b62788d916932177c133616847bb671bad0723baeeb068bf3571c5426e2423264218246f6a28bf6877f0ac131d37852a66e83a0155d5073f4132d1bc361b62eaec892013bc8d6c0ebc61c4cd27d727a83381d82551160ca990450c70959bf9f0e07f7088086ae4af90e0e398086f7b533bbb152e6c97cf89c2943a4d24a5e5a9ccf8b6b6aebc41f39ce73009391fb3e0ca585ba4cf4ff9d3478e4cdca4dba70caf2aba0d3ff97574e171fb89e84c1c06aa4cce97c9345d41c15605a91f7c866405f0975cb2f8e543f7623595aa814570aca3494425ffb51089cbcdc214deff8cdcd4d0e073a"
+    }
+  ],
+  "circle_notes": [
+    {
+      "name": "renamed",
+      "body": "{\"name\":\"Les dîners du jeudi\",\"was\":\"Ami\",\"what\":\"name\"}",
+      "shown": true,
+      "what": "name"
+    },
+    {
+      "name": "renamed-no-was",
+      "body": "{\"name\":\"Famille\",\"what\":\"name\"}",
+      "shown": true,
+      "what": "name"
+    },
+    {
+      "name": "photo",
+      "body": "{\"what\":\"photo\"}",
+      "shown": true,
+      "what": "photo"
+    },
+    {
+      "name": "unknown-what",
+      "body": "{\"what\":\"colour\"}",
+      "shown": false,
+      "what": null
+    },
+    {
+      "name": "name-without-name",
+      "body": "{\"what\":\"name\"}",
+      "shown": false,
+      "what": null
+    },
+    {
+      "name": "not-json",
+      "body": "Claire",
+      "shown": false,
+      "what": null
+    },
+    {
+      "name": "extra-key",
+      "body": "{\"name\":\"Ami\",\"later\":1,\"what\":\"name\"}",
+      "shown": true,
+      "what": "name"
+    }
+  ]
+}

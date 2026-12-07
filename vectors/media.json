@@ -1,0 +1,65 @@
+{
+  "about": "Media blobs: \"NOOM\" | 0x01 | chunk size u32 BE | chunks. Each chunk: AES-256-GCM under the file key, nonce = 4 zero bytes | chunk index u64 BE, AAD = \"noo.media.v1\" | index u64 BE | last (1 byte, 1 on the last chunk), output ciphertext | tag (16). Uploaded as PUT /v1/blobs/{sha256 of the blob}.",
+  "spec": "docs/protocol/README.md",
+  "made_by": "app/NooCore/Tests/NooCoreTests/ProtocolVectors.swift",
+  "encoding": "bytes are lowercase hex; text is UTF-8",
+  "cases": [
+    {
+      "name": "two-and-a-half-chunks",
+      "plaintext": "bytes i mod 251, i = 0..<length",
+      "length": 40,
+      "chunk_size": 16,
+      "file_key": "75f8762b9d908a3d9d2f5ff4e5eeb39231eaa42cb2a1a90eb53ddd880378dfb1",
+      "content_type": "image/jpeg",
+      "blob": "4e4f4f4d010000001025d3a8fb0a22e82fde0cd72b659c1bb6a98dbf84e9b141661c038fd6926a57e46a720be778defb47c87a2ca5a1c6b0dc6a0d96ad9a54ec1d31c9ce89eca28fa64943fcddbc21576812d5d5174ecc96030b75cc99cc116299",
+      "sha256": "1ad1d294b4cb1b89dbb67397c047fe06c2c4a86fdf12e322c540959dd525b2e6",
+      "media_key_json": "{\"contentType\":\"image\\/jpeg\",\"fileKey\":\"dfh2K52Qij2dL1\\/05e6zkjHqpCyyoakOtT3diAN437E=\",\"plaintextSize\":40,\"sha256\":\"1ad1d294b4cb1b89dbb67397c047fe06c2c4a86fdf12e322c540959dd525b2e6\"}"
+    },
+    {
+      "name": "exact-two-chunks",
+      "plaintext": "bytes i mod 251, i = 0..<length",
+      "length": 32,
+      "chunk_size": 16,
+      "file_key": "b7af31ac50ce28caae8db564f962482c415c4595b603ae9648888a57ebe540e3",
+      "content_type": "image/jpeg",
+      "blob": "4e4f4f4d0100000010091bad5d93dbb3e59c594977bc32ba2f9be3849748e54a6d36dfd316b8aecb48903b7d0a61d1262f552dca288c1761f5e3a1b078170f90bba07d42369f4c4187",
+      "sha256": "45e9d06fd9dc741b1b9d198039fb3770807505dd12182847aab3a16875466112",
+      "media_key_json": "{\"contentType\":\"image\\/jpeg\",\"fileKey\":\"t68xrFDOKMqujbVk+WJILEFcRZW2A66WSIiKV+vlQOM=\",\"plaintextSize\":32,\"sha256\":\"45e9d06fd9dc741b1b9d198039fb3770807505dd12182847aab3a16875466112\"}"
+    },
+    {
+      "name": "empty",
+      "plaintext": "bytes i mod 251, i = 0..<length",
+      "length": 0,
+      "chunk_size": 16,
+      "file_key": "8ca690b92cdbc1089d125a8cf1d0f927eb6ae64c13f10e40c5b9013af8fabd37",
+      "content_type": "image/jpeg",
+      "blob": "4e4f4f4d01000000100667d35aba978f99dc793fb057b657ab",
+      "sha256": "c9b77e61cb920f42aaa72090cb340394f144b6c5b801abd65dc0542a731ecce3",
+      "media_key_json": "{\"contentType\":\"image\\/jpeg\",\"fileKey\":\"jKaQuSzbwQidElqM8dD5J+tq5kwT8Q5AxbkBOvj6vTc=\",\"plaintextSize\":0,\"sha256\":\"c9b77e61cb920f42aaa72090cb340394f144b6c5b801abd65dc0542a731ecce3\"}"
+    },
+    {
+      "name": "one-byte",
+      "plaintext": "bytes i mod 251, i = 0..<length",
+      "length": 1,
+      "chunk_size": 16,
+      "file_key": "5db944424f1f474c1e5423a3e497b099a110181b4b264c18a48adbed436f372a",
+      "content_type": "image/jpeg",
+      "blob": "4e4f4f4d0100000010ae839d249da344c2ea6a95027fbc82a04b",
+      "sha256": "6b0ad78e98444da0ddef995ac1c363203b7855724e6782e135f262fb6f5307df",
+      "media_key_json": "{\"contentType\":\"image\\/jpeg\",\"fileKey\":\"XblEQk8fR0weVCOj5JewmaEQGBtLJkwYpIrb7UNvNyo=\",\"plaintextSize\":1,\"sha256\":\"6b0ad78e98444da0ddef995ac1c363203b7855724e6782e135f262fb6f5307df\"}"
+    },
+    {
+      "name": "video-1-mib-chunks",
+      "plaintext": "bytes i mod 251, i = 0..<length",
+      "length": 2220609,
+      "chunk_size": 1048576,
+      "file_key": "fdb2c01b3c9960dd0c8533e401e934e050fc2bee818efcaa5a6ad6bcf1746225",
+      "content_type": "video/mp4",
+      "blob_length": 2220666,
+      "blob_head": "4e4f4f4d01001000003c4ef8c14d2e387e300f22cdf7b4ec72171810d4d99755b7c0c419d79b50e774e529c4e14c92d03f0723ad7fc5d4e3db7a27a1e4a68a64",
+      "blob_tail": "a8f15aafea4265e50c055c3ca934f1e324df2698b92ecd0e622515770a29c09c73e906feed1b9a7181c7310d04f2804fe4401336612a54b0ce1a1f87b1212684",
+      "sha256": "9f92476002f60139f4906c2711cee8152a7c08d65173d6651db288930f0a0159",
+      "media_key_json": "{\"contentType\":\"video\\/mp4\",\"fileKey\":\"\\/bLAGzyZYN0MhTPkAek04FD8K+6BjvyqWmrWvPF0YiU=\",\"plaintextSize\":2220609,\"sha256\":\"9f92476002f60139f4906c2711cee8152a7c08d65173d6651db288930f0a0159\"}"
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+ "_about": "Policy-notice rules (T512, docs/legal/policy-notice.md): what the phone shows, given the file, its language, the version last shown and today. Hand-written; NooCore's PolicyNoticeVectors and android/noo-core's PolicyNoticeVectorsTest both read it. A null card shows nothing.",
+ "host": "joinnoo.com",
+ "cases": [
+  {
+   "name": "no notice",
+   "file": "{\"v\": 1, \"notice\": null}",
+   "language": "en",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": null
+  },
+  {
+   "name": "first time, English",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": {
+    "version": "1.1",
+    "text": "From 15 December, Noo keeps X.",
+    "effective": "2026-12-15",
+    "applied": false,
+    "link": "https://joinnoo.com/en/privacy"
+   }
+  },
+  {
+   "name": "first time, French",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "fr",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": {
+    "version": "1.1",
+    "text": "Dès le 15 décembre, Noo garde X.",
+    "effective": "2026-12-15",
+    "applied": false,
+    "link": "https://joinnoo.com/fr/privacy"
+   }
+  },
+  {
+   "name": "German text, English page (the policy has no German page)",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "de",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": {
+    "version": "1.1",
+    "text": "Ab dem 15. Dezember speichert Noo X.",
+    "effective": "2026-12-15",
+    "applied": false,
+    "link": "https://joinnoo.com/en/privacy"
+   }
+  },
+  {
+   "name": "Italian",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "it",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": {
+    "version": "1.1",
+    "text": "Dal 15 dicembre Noo conserva X.",
+    "effective": "2026-12-15",
+    "applied": false,
+    "link": "https://joinnoo.com/en/privacy"
+   }
+  },
+  {
+   "name": "a language Noo does not have falls back to English",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "pt",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": {
+    "version": "1.1",
+    "text": "From 15 December, Noo keeps X.",
+    "effective": "2026-12-15",
+    "applied": false,
+    "link": "https://joinnoo.com/en/privacy"
+   }
+  },
+  {
+   "name": "already shown: never twice",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "en",
+   "shown": "1.1",
+   "today": "2026-11-20",
+   "card": null
+  },
+  {
+   "name": "an older notice was shown: this one is new",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "en",
+   "shown": "1.0",
+   "today": "2026-11-20",
+   "card": {
+    "version": "1.1",
+    "text": "From 15 December, Noo keeps X.",
+    "effective": "2026-12-15",
+    "applied": false,
+    "link": "https://joinnoo.com/en/privacy"
+   }
+  },
+  {
+   "name": "the day it applies",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2026-12-15",
+   "card": {
+    "version": "1.1",
+    "text": "From 15 December, Noo keeps X.",
+    "effective": "2026-12-15",
+    "applied": true,
+    "link": "https://joinnoo.com/en/privacy"
+   }
+  },
+  {
+   "name": "29 days after it applies: still shown, as past",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2027-01-13",
+   "card": {
+    "version": "1.1",
+    "text": "From 15 December, Noo keeps X.",
+    "effective": "2026-12-15",
+    "applied": true,
+    "link": "https://joinnoo.com/en/privacy"
+   }
+  },
+  {
+   "name": "30 days after it applies: still shown",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2027-01-14",
+   "card": {
+    "version": "1.1",
+    "text": "From 15 December, Noo keeps X.",
+    "effective": "2026-12-15",
+    "applied": true,
+    "link": "https://joinnoo.com/en/privacy"
+   }
+  },
+  {
+   "name": "31 days after it applies: a forgotten file says nothing",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2027-01-15",
+   "card": null
+  },
+  {
+   "name": "leap day",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2028-02-29\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2028-03-30",
+   "card": {
+    "version": "1.1",
+    "text": "From 15 December, Noo keeps X.",
+    "effective": "2028-02-29",
+    "applied": true,
+    "link": "https://joinnoo.com/en/privacy"
+   }
+  },
+  {
+   "name": "leap day, 31 days on",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2028-02-29\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2028-03-31",
+   "card": null
+  },
+  {
+   "name": "version too long",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"111111111111111111111\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": null
+  },
+  {
+   "name": "version with a space",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1 1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": null
+  },
+  {
+   "name": "a date in words",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"15 December\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": null
+  },
+  {
+   "name": "impossible date",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-02-30\", \"text\": {\"fr\": \"Dès le 15 décembre, Noo garde X.\", \"en\": \"From 15 December, Noo keeps X.\", \"es\": \"Desde el 15 de diciembre, Noo guarda X.\", \"de\": \"Ab dem 15. Dezember speichert Noo X.\", \"it\": \"Dal 15 dicembre Noo conserva X.\"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": null
+  },
+  {
+   "name": "no text for the phone's language or English",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Bonjour.\"}}}",
+   "language": "de",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": null
+  },
+  {
+   "name": "French only, French phone",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"fr\": \"Bonjour.\"}}}",
+   "language": "fr",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": {
+    "version": "1.1",
+    "text": "Bonjour.",
+    "effective": "2026-12-15",
+    "applied": false,
+    "link": "https://joinnoo.com/fr/privacy"
+   }
+  },
+  {
+   "name": "empty text",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"en\": \"   \"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": null
+  },
+  {
+   "name": "text over 280 characters",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"en\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": null
+  },
+  {
+   "name": "exactly 280 characters",
+   "file": "{\"v\": 1, \"notice\": {\"version\": \"1.1\", \"published\": \"2026-11-15\", \"effective\": \"2026-12-15\", \"text\": {\"en\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}}}",
+   "language": "en",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": {
+    "version": "1.1",
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "effective": "2026-12-15",
+    "applied": false,
+    "link": "https://joinnoo.com/en/privacy"
+   }
+  },
+  {
+   "name": "another file version",
+   "file": "{\"v\": 2, \"notice\": null}",
+   "language": "en",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": null
+  },
+  {
+   "name": "a notice that is a string",
+   "file": "{\"v\":1,\"notice\":\"hi\"}",
+   "language": "en",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": null
+  },
+  {
+   "name": "not JSON",
+   "file": "<html>404</html>",
+   "language": "en",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": null
+  },
+  {
+   "name": "empty",
+   "file": "",
+   "language": "en",
+   "shown": null,
+   "today": "2026-11-20",
+   "card": null
+  }
+ ]
+}

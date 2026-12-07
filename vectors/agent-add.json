@@ -1,0 +1,53 @@
+{
+  "about": "D7: the owner's add request (join request version 2), docs/protocol/agents.md. The checker expects circle, agent account and agent card, and pins owner_card; signature raw r|s P-256 over SHA-256(signed). Signatures are randomized ECDSA: check them, don't expect to reproduce them byte for byte. Refused: every case with valid false.",
+  "agent_account": "a_ffeeddccbbaa99887766554433221100",
+  "agent_card_b64": "ArS1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLTBLeePX3Po/ERgfRvJHr1bAZ7DvUyUPwY6b6Cwj5vgz/uiSRwQWN6hkQvRYt4pcQ5YLuszD6xTInlrpra9PeUVTA=",
+  "cases": [
+    {
+      "name": "valid",
+      "request_b64": "AgAAACJjXzAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmAAAAImFfZmZlZWRkY2NiYmFhOTk4ODc3NjY1NTQ0MzMyMjExMDAAAABiArS1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLTBLeePX3Po/ERgfRvJHr1bAZ7DvUyUPwY6b6Cwj5vgz/uiSRwQWN6hkQvRYt4pcQ5YLuszD6xTInlrpra9PeUVTDIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm57YrlXwU8CRlJ2+7uhDE6f9kRm/bMX3oYfWlML1RmelcAAAAQGRDrxV9NXeh23gAMk2I5Dntn5eC1P3AL+OJg/3Z/YGqVf9TnaXRJGMG+eQy6l32iHxnUPIZ/4gOZKuGSqYVkl8=",
+      "signature_b64": "ZEOvFX01d6HbeAAyTYjkOe2fl4LU/cAv44mD/dn9gapV/1OdpdEkYwb55DLqXfaIfGdQ8hn/iA5kq4ZKphWSXw==",
+      "signed_b64": "bm9vLmFnZW50LWFkZC52MQIAAAAiY18wMDExMjIzMzQ0NTU2Njc3ODg5OWFhYmJjY2RkZWVmZgAAACJhX2ZmZWVkZGNjYmJhYTk5ODg3NzY2NTU0NDMzMjIxMTAwAAAAYgK0tba3uLm6u7y9vr/AwcLDxMXGx8jJysvMzc7P0NHS0wS3nj19z6PxEYH0byR69WwGew71MlD8GOm+gsI+b4M/7okkcEFjeoZEL0WLeKXEOWC7rMw+sUyJ5a6a2vT3lFUwyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ue2K5V8FPAkZSdvu7oQxOn/ZEZv2zF96GH1pTC9UZnpXA==",
+      "valid": true
+    },
+    {
+      "name": "signed by another card than the pinned owner card",
+      "request_b64": "AgAAACJjXzAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmAAAAImFfZmZlZWRkY2NiYmFhOTk4ODc3NjY1NTQ0MzMyMjExMDAAAABiArS1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLTBLeePX3Po/ERgfRvJHr1bAZ7DvUyUPwY6b6Cwj5vgz/uiSRwQWN6hkQvRYt4pcQ5YLuszD6xTInlrpra9PeUVTDIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm575OaXJA9KFNzp6+WxCUmwiNFMV91DlNf1HBhtaS0nS0AAAAQCyIYUxX6K3TQJJXrfE/iS86X1Pp9zlfTcR3lylxxw4HMLiJQ/ACZExiVCaLXqqfRBvtHgDTMT0OQr9YMKjRQNA=",
+      "valid": false
+    },
+    {
+      "name": "signature altered",
+      "request_b64": "AgAAACJjXzAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmAAAAImFfZmZlZWRkY2NiYmFhOTk4ODc3NjY1NTQ0MzMyMjExMDAAAABiArS1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLTBLeePX3Po/ERgfRvJHr1bAZ7DvUyUPwY6b6Cwj5vgz/uiSRwQWN6hkQvRYt4pcQ5YLuszD6xTInlrpra9PeUVTDIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm57YrlXwU8CRlJ2+7uhDE6f9kRm/bMX3oYfWlML1RmelcAAAAQGRDrxV9NXeh23gAMk2I5Dntn5eC1P3AL+OJg/3Z/YGqVf9TnaXRJGMG+eQy6l32iHxnUPIZ/4gOZKuGSqYVkl4=",
+      "valid": false
+    },
+    {
+      "name": "another circle",
+      "request_b64": "AgAAACJjXzk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5AAAAImFfZmZlZWRkY2NiYmFhOTk4ODc3NjY1NTQ0MzMyMjExMDAAAABiArS1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLTBLeePX3Po/ERgfRvJHr1bAZ7DvUyUPwY6b6Cwj5vgz/uiSRwQWN6hkQvRYt4pcQ5YLuszD6xTInlrpra9PeUVTDIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm57YrlXwU8CRlJ2+7uhDE6f9kRm/bMX3oYfWlML1RmelcAAAAQGyXQWuONSZ5O1Y54q+WbdVUYu1ws9iNUO+ytwLb478ZLQZhB92/VJ+icbEtya06LvPXU7PpGMZ0woVIS0eMzJc=",
+      "valid": false
+    },
+    {
+      "name": "another agent account",
+      "request_b64": "AgAAACJjXzAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmAAAAImFfMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAAAABiArS1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLTBLeePX3Po/ERgfRvJHr1bAZ7DvUyUPwY6b6Cwj5vgz/uiSRwQWN6hkQvRYt4pcQ5YLuszD6xTInlrpra9PeUVTDIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm57YrlXwU8CRlJ2+7uhDE6f9kRm/bMX3oYfWlML1RmelcAAAAQAEsDNYWh/LFj6BagPp43qjPydkbLP6WaoAHrpKkpVC6zfrQ28hyYiP/YAXwyXYVFz5g+h7D0BJkol60AYtMlQ0=",
+      "valid": false
+    },
+    {
+      "name": "another agent card",
+      "request_b64": "AgAAACJjXzAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmAAAAImFfZmZlZWRkY2NiYmFhOTk4ODc3NjY1NTQ0MzMyMjExMDAAAABiAoyNjo+QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrBHjvsP948IWkmmfxy5IlVKL1YlPzamUsUSwvBFWYblUbFsxc0FE7G4ovorJMtGVD7/QBgaRZMa3H8JQv13S14+jIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm57YrlXwU8CRlJ2+7uhDE6f9kRm/bMX3oYfWlML1RmelcAAAAQFme7a6SCC6AMDPj38Fa7Jrdw7DDw1aIY91rRvklwuPWnVTf3ZRN6oojjMCYiaVb1uX4Q1eG6l/gH4cs0eTr3Q4=",
+      "valid": false
+    },
+    {
+      "name": "trailing byte",
+      "request_b64": "AgAAACJjXzAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmAAAAImFfZmZlZWRkY2NiYmFhOTk4ODc3NjY1NTQ0MzMyMjExMDAAAABiArS1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLTBLeePX3Po/ERgfRvJHr1bAZ7DvUyUPwY6b6Cwj5vgz/uiSRwQWN6hkQvRYt4pcQ5YLuszD6xTInlrpra9PeUVTDIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm57YrlXwU8CRlJ2+7uhDE6f9kRm/bMX3oYfWlML1RmelcAAAAQGRDrxV9NXeh23gAMk2I5Dntn5eC1P3AL+OJg/3Z/YGqVf9TnaXRJGMG+eQy6l32iHxnUPIZ/4gOZKuGSqYVkl8A",
+      "valid": false
+    },
+    {
+      "name": "version 1",
+      "request_b64": "AQAAACJjXzAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmAAAAImFfZmZlZWRkY2NiYmFhOTk4ODc3NjY1NTQ0MzMyMjExMDAAAABiArS1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLTBLeePX3Po/ERgfRvJHr1bAZ7DvUyUPwY6b6Cwj5vgz/uiSRwQWN6hkQvRYt4pcQ5YLuszD6xTInlrpra9PeUVTDIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm57YrlXwU8CRlJ2+7uhDE6f9kRm/bMX3oYfWlML1RmelcAAAAQGRDrxV9NXeh23gAMk2I5Dntn5eC1P3AL+OJg/3Z/YGqVf9TnaXRJGMG+eQy6l32iHxnUPIZ/4gOZKuGSqYVkl8=",
+      "valid": false
+    }
+  ],
+  "circle": "c_00112233445566778899aabbccddeeff",
+  "head_b64": "yMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5uc=",
+  "owner_card_b64": "AmRlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDBFFcPW6545a5BNP+yn9U/c0MwemXvzddylFa0KbDtANfRTa+OlDzGPv5pUdZAqIhUCvvDVfgjFOyzApW8X2fk1Q=",
+  "owner_private_scalar_hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"
+}

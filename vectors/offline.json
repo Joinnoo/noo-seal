@@ -1,0 +1,32 @@
+{
+  "about": "Noo offline (T344), on the phone only (never sent). One key (32 bytes, `offlineCopy`/`copy` in the phone's key store) seals every file as magic | 0x01 | nonce (12) | AES-256-GCM(JSON) | tag (16). A circle's copy is <name>.nooo, name = sha256-hex(circle_id), magic \"NOOO\", AAD = \"noo.offline.v1\" | name; its JSON holds the server's own objects (snake_case, RFC 3339 dates) with sorted keys: v, circle_id, saved_at (ms), circle, members, posts (newest first, 30 at most), threads ([{post_id, entries}]). An outbox item is outbox/<name>.nooq, name = sha256-hex(id), magic \"NOOQ\", AAD = \"noo.outbox.v1\" | name; JSON with sorted keys: v, id, kind (post|reply), created_at (ms), text, and circles, title, photos ([{content_type, data, preview}], base64) for a post, post_id and quote for a reply. After opening, the JSON's id must hash to the file's name.",
+  "spec": "docs/protocol/README.md",
+  "made_by": "app/NooCore/Tests/NooCoreTests/ProtocolVectors.swift",
+  "encoding": "bytes are lowercase hex; text is UTF-8",
+  "key": "45554b3fa896d778b43149fc97d3077e6ac216d527edad1c23bc481bf6025383",
+  "copy": {
+    "file": "656f40606d7a19fae710196e041780b743c79d8d3343043b7eda45a5bbe17787.nooo",
+    "nonce": "bbff27567be257ce45eeb6cb",
+    "json": "{\"circle\":{\"encrypted_meta\":\"g+8XjZ7emmAPzn+0vmVOJLk4Z9spXyjdBJ5t6S0e+38DTK8LWQqCMw==\",\"id\":\"c_family\",\"key_epoch\":3,\"kind\":\"circle\",\"level\":\"private\",\"member_count\":2,\"owner_account_id\":\"a_claire\"},\"circle_id\":\"c_family\",\"members\":{\"key_epoch\":3,\"members\":[{\"account_id\":\"a_claire\",\"devices\":[],\"display_name\":\"Claire\",\"is_owner\":true}]},\"posts\":[{\"author_account_id\":\"a_claire\",\"body\":\"mqlYjv2N/0oqoAPQnDMBESsfC7cokRS4qqvfo/1Q4aCfWAdhN+h1NjYqLWcgpoO+\",\"created_at\":\"2026-09-21T14:13:20.123Z\",\"direct\":false,\"entry_count\":1,\"generation\":1,\"id\":\"p_soup\",\"last_entry_at\":\"2026-09-21T14:14:20.123Z\",\"last_loud_at\":\"2026-09-21T14:14:20.123Z\",\"loud_count\":1,\"media_count\":0,\"route_count\":1,\"routes\":[{\"circle_id\":\"c_family\",\"epoch\":3,\"routed_at\":\"2026-09-21T14:13:20.123Z\",\"slip\":\"7ccCPGHC6sfsPXCbtsgf6OMFiVttr4Bf3yo81VDxxv4a8Eeng4UTnACrW9m0pByxVU5NaD6bmNiHkUmv\"}]}],\"saved_at\":1790000100000,\"threads\":[{\"entries\":[{\"author_account_id\":\"a_mamie\",\"ciphertext\":\"kTSZOL0KLO+1thZVl+QYhwdj7qNNHkO1h1iH6NYKJdImf7pLeGex2Q==\",\"created_at\":\"2026-09-21T14:14:20.123Z\",\"id\":\"r_merci\",\"loud\":true,\"post_id\":\"p_soup\"}],\"post_id\":\"p_soup\"}],\"v\":1}",
+    "sealed": "4e4f4f4f01bbff27567be257ce45eeb6cbf73e9bc57806ec8c4df9e88ba6bc7423acc7cd7357a90eb9c3486f93cfdf0d12b99622609f3e1d399f3e194185b6d6d93d93700645c80264f095bbe746d04a92e579f730f44e4506fca6b4e689668bccdcf70013ee079963d36301305e8734218f3e68b22073024d8a478f8661f790862d5ebfbf3ba3a4d58d166643b3fe27a313c4a69cecf1ea7bf0a78dd640879f698364b817c3efe8b6d107366cce0cab2dc2250c002f33cd294bfa307630ceaf1a831ae7e71af759bdf3b637fcf6141e4e14b17eea12c0ce9c659f1e895457e61dfded2b7361cc7dbe683b23ac4c2b2dd7d5c0fda85a69762fb0fba2ad2814fe53a4e26443c24225aea4f7a326746fe3be980e3aacaac273622b82d548994c5e142a7b7717b4b1cd323376155f4083ba3f0480af05196996358ec0a892967ecee9a4a25dfee8bb87e9af12ec61620222e9b97c8fad3c008c5feb9c26481eea44c3acdb56c967499c4709b8621c1212ed722706f77bbcabc69fcfbce9bb701904a8400ae116b5c7ebe5d8aa18ade5881d89cd1aa8a4893deb478f6096dc2ea27fe8c693607eccb1199ede9b2caf5bd1f9fd8aed26af8d6a79124cf18605b2546fca0a8575c9ba844c3c498386b3fce3fd89ea17918be7b7b8d8496fa3bbeecf825919ae00bc076a0f3970ecb1282bb75b114a7467b2aad43bc7e000a64cc01bef88c9a538919f438dfd34b2234aa443148d444b924054acb2cd783947a7b0f2caa627f2e0f87420e21bb4845d5312686dfd6902adb2d8ddc400cb63cc2de8ed5f1f1230fc01c5534ad8d5f077c062a9121442f2512cbd9f2532598ee88551ca0124a28094b892dd4201b150914d6eb7784a2490272ff1aac1cb0c05cd0acf4f53ff2720ed2b26701d4bd84cfef2cdf3d3d38854ece7de18619fcbbe89f00014c3a032cd8322f8fdc3d6011bd988ef0fcb401e9b92de6cf0b61b68f666b6d6ba80ffa4cab84b53fce757bcae46780089b9c03005681ddce380929a15b281c6df3c3aad9b7796f2d4f00c333b89cec670a77c93d5e1b07f0da9da998544235b80cf3a77c0e7d83bd65de1a637d6d44e7af64a076d8d11e5764df3e44199afe75f75add5a39f8561cfc131ebad0a1627dd084e99f753054bb4848f979ffb4903847381218c8e184ecafd6230062d2e4f3e26959cc67d16da735f295549338d002759f362ef1ae3de0cdf5003399a0ef8e1b3c39a2d6194ba9c9fecd2180ea480ec28ade740f1ce51b8130ba8e0dd09a45ea0050a1c72630f8b6d1b38005213d823d56d32625ceabd54b01e4647e767647dacfc0d444a7a538d6443eaf7ecb5a03b558832f3194106ab31d94fb5f096fbeba5e36b083a484d45e323ecb715b48b62d69609f301d89e91adb31ed6a3848563b60e5b754d03dd43a0a56e75fb446a4ec8d193f3698f9a9a5ad965111f89d85ac13d97c63f3c6cca130db10a9bd3dfe6962bbea61967edec64a6d110f51fe3862037daadc6a9e61bbd53987ede4d4ec5319e4349fab3076663c4cbaf99140abcc3a11a347140456694d04f408454e7272116d462b90b0f0c46cc68afd588feb96d11f31b359d15d1dee04e19572278b51cccb8901c97abc8a31437",
+    "circle_id": "c_family",
+    "post_ids": ["p_soup"],
+    "entry_ids": ["r_merci"]
+  },
+  "outbox": [
+    {
+      "name": "photo-post",
+      "file": "outbox/e4a4046e13cc8e6512463f58ebf8787fa5a422bed16c5024ff2c11ff82eb6a4a.nooq",
+      "nonce": "0958a5de5ed7b2dbe13a7b70",
+      "json": "{\"circles\":[\"c_family\"],\"created_at\":1790000000123,\"id\":\"p_waiting\",\"kind\":\"post\",\"photos\":[{\"content_type\":\"image/jpeg\",\"data\":\"YSBwaG90bw==\",\"preview\":\"c21hbGw=\"}],\"text\":\"Ma soupe 🍲\",\"v\":1}",
+      "sealed": "4e4f4f51010958a5de5ed7b2dbe13a7b70dc22b6253c499ef18e520b3fa25a543e98330c2b3b2ca91c66c3e82f8b496d0e25897e8f080cce888793c90878e49f9cc16beacd2405181365031ce8e080b5a5f9e0cd6039b33c9e169250fdbfd957140577e649c94b47dc80a5c663635cb97f032637f1fd8dfc137a94ae37932b81e0df96915be4bf4a74ec8176947785cff9f316f36925271c866662d9834e23f47a683e34f396488e75cd549d47863907eaa9b52ecac100676c4e1a59dddeb1d0e19e41fa3c14cee6d3b1af1939d69c03768a2f011e2f0db1326b607329ae080716573d8d"
+    },
+    {
+      "name": "reply",
+      "file": "outbox/535e98054ab87c7489ac3a251d012bd75485e1967d0add6b6e3c8c3e65162beb.nooq",
+      "nonce": "07d9a25685148da8bba09d45",
+      "json": "{\"created_at\":1790000001123,\"id\":\"r_waiting\",\"kind\":\"reply\",\"post_id\":\"p_soup\",\"quote\":\"r_merci\",\"text\":\"J'arrive\",\"v\":1}",
+      "sealed": "4e4f4f510107d9a25685148da8bba09d45f1a068707c0d5eb321d5b1c93f814e3f4d92ddc676fa7694cfdbfc448c052a487ca9e9b741ff4edd046baec3f446bdffa1df4d40ef37f2fbed2380f274f40d13fb3e3eab04fceaeceab5b40ff3e5c43118a2f54d3fc732dbe050d5ee068c9e34b1459d5d9f955ee194594cb640b08a9c25e866c67c826c5df95241078cf6ca35dc7e58f746de920fdc"
+    }
+  ]
+}

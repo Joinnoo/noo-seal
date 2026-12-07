@@ -1,0 +1,66 @@
+{
+  "about": "Circle colours (docs/protocol/post-once.md#circle-colour): one of 8 names, sealed in CircleMeta.colour and in each post's signed circles[]. Shown: the sealed name if known; else family → coral; else order[sha256(utf8 circle id)[0] % 8].",
+  "spec": "docs/protocol/README.md",
+  "made_by": "app/NooCore/Tests/NooCoreTests/ProtocolVectors.swift",
+  "encoding": "bytes are lowercase hex; text is UTF-8",
+  "order": ["coral", "blue", "raspberry", "leaf", "plum", "rose", "hazel", "lagoon"],
+  "cases": [
+    {
+      "name": "its-own-colour",
+      "colour": "lagoon",
+      "kind": "friends",
+      "circle_id": "c_859084e5dedf7d497276d28d30e0535e",
+      "sha256_first_byte": 143,
+      "shown": "lagoon"
+    },
+    {
+      "name": "family-keeps-its-own-colour",
+      "colour": "leaf",
+      "kind": "family",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "sha256_first_byte": 249,
+      "shown": "leaf"
+    },
+    {
+      "name": "family-without-one-is-coral",
+      "colour": null,
+      "kind": "family",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "sha256_first_byte": 249,
+      "shown": "coral"
+    },
+    {
+      "name": "friends-without-one-from-the-hash",
+      "colour": null,
+      "kind": "friends",
+      "circle_id": "c_859084e5dedf7d497276d28d30e0535e",
+      "sha256_first_byte": 143,
+      "shown": "lagoon"
+    },
+    {
+      "name": "no-kind-from-the-hash",
+      "colour": null,
+      "kind": null,
+      "circle_id": "circle-7",
+      "sha256_first_byte": 229,
+      "shown": "rose"
+    },
+    {
+      "name": "unknown-name-falls-back",
+      "colour": "teal",
+      "kind": "friends",
+      "circle_id": "circle-7",
+      "sha256_first_byte": 229,
+      "shown": "rose"
+    },
+    {
+      "name": "unknown-name-in-family-is-coral",
+      "colour": "turquoise",
+      "kind": "family",
+      "circle_id": "c_159c7f60a7bc86164845df49cc83236b",
+      "sha256_first_byte": 249,
+      "shown": "coral"
+    }
+  ],
+  "payload_json": "{\"caption\":\"Raclette vendredi ?\",\"circles\":[{\"colour\":\"coral\",\"emoji\":\"🏡\",\"id\":\"c_159c7f60a7bc86164845df49cc83236b\",\"kind\":\"family\",\"name\":\"Famille\"},{\"colour\":\"lagoon\",\"emoji\":\"🏔️\",\"id\":\"c_859084e5dedf7d497276d28d30e0535e\",\"kind\":\"friends\",\"name\":\"Les potes\"}],\"media\":[],\"tags\":[]}"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "noo",
+  "description": "Noo's plugin for Claude: talk to your agent from your phone, in end-to-end encrypted circles.",
+  "owner": {
+    "name": "Noo",
+    "url": "https://joinnoo.com"
+  },
+  "plugins": [
+    {
+      "name": "noo",
+      "source": "./",
+      "description": "Talk to your AI agent from your phone, in Noo's end-to-end encrypted circles."
+    }
+  ]
+}

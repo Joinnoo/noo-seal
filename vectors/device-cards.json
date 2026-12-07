@@ -1,0 +1,83 @@
+{
+  "about": "Device cards (0x02 | X25519 public | P-256 public x9.63), their SHA-256 fingerprints, safety codes and QR payloads.",
+  "spec": "docs/protocol/README.md",
+  "made_by": "app/NooCore/Tests/NooCoreTests/ProtocolVectors.swift",
+  "encoding": "bytes are lowercase hex; text is UTF-8",
+  "devices": [
+    {
+      "name": "claire-phone",
+      "x25519_private": "440bab8e14f843bde145731b81f35662b6bd787215f1d63bacf279ab001ba380",
+      "x25519_public": "ccf030ae4370640e734730b8bd2d3c0eb5e06957f0d355ba1cec1da2006e8f71",
+      "p256_private": "a357bdfb207c64ed14f93bb23df4cf97d4245582a468f03a63619e5489b7bd12",
+      "p256_public_x963": "04f9ffb03768c429d2a49966172ba9de9dd9083f1b5e8677c5b46b90b036ffe51b11e137ea3e641e569d136f95a9582039f401fe3171d0b9e00b5cc7ab69304e29",
+      "card": "02ccf030ae4370640e734730b8bd2d3c0eb5e06957f0d355ba1cec1da2006e8f7104f9ffb03768c429d2a49966172ba9de9dd9083f1b5e8677c5b46b90b036ffe51b11e137ea3e641e569d136f95a9582039f401fe3171d0b9e00b5cc7ab69304e29",
+      "fingerprint": "efba182ed5c0d4a6c1c353c6dbd043a15fee40700bca721e7d001fd341aa6adb",
+      "safety_code": "10845 84640 08351 36339 98433 90346 05738 32347 86973 22976 72639 78995",
+      "qr_payload": "noo-device:v1:77oYLtXA1KbBw1PG29BDoV_uQHALynIefQAf00Gqats"
+    },
+    {
+      "name": "mamie-phone",
+      "x25519_private": "927cb4cb1888e1d480bb730769c24ef0ebe68b7ab4aeef7abf598fdb29ebe911",
+      "x25519_public": "6846078d3ba9b81d003470cdb1533d44bf68e5f13453066a503e43f543863166",
+      "p256_private": "f65ab140cc23e7d5cb6ba068033377cc92e060ce632939e0b051c562ab9b5476",
+      "p256_public_x963": "045a376c706d0e3a4118a02e96c6287c523b29e33bd9b77629a369d8c6eb14c1f92e3772cabb50de4ed192b345eacc08b22c31942b76532684c4977e2d35cc4767",
+      "card": "026846078d3ba9b81d003470cdb1533d44bf68e5f13453066a503e43f543863166045a376c706d0e3a4118a02e96c6287c523b29e33bd9b77629a369d8c6eb14c1f92e3772cabb50de4ed192b345eacc08b22c31942b76532684c4977e2d35cc4767",
+      "fingerprint": "5f898de8cf122762e7c74ee421ddaf891ef756287455005c55cd8f131f6a8936",
+      "safety_code": "61077 00173 70703 81011 89791 70282 19401 03926 29397 46541 24079 23571",
+      "qr_payload": "noo-device:v1:X4mN6M8SJ2Lnx07kId2viR73Vih0VQBcVc2PEx9qiTY"
+    },
+    {
+      "name": "papa-phone",
+      "x25519_private": "3d643743985b9365d6cf5fa950acd1d857858d5c2535fd4b811c2508165c884e",
+      "x25519_public": "524bcc6a19c9322c6d9c3d2f833b9b6c503cf1e75328e973f08e3c450934b977",
+      "p256_private": "9d9eb858fe809777e687aa69d4d70589b8d2739edcb5cbc95041113ab9b3bf6b",
+      "p256_public_x963": "04fb08d43802cdda0e1bbc33478066b596251348883cb59c96d77f50956da0a2e994e72a8374152aefdc52415d7a54903468a98d4b2205a8843f3ece5bf0c4fd39",
+      "card": "02524bcc6a19c9322c6d9c3d2f833b9b6c503cf1e75328e973f08e3c450934b97704fb08d43802cdda0e1bbc33478066b596251348883cb59c96d77f50956da0a2e994e72a8374152aefdc52415d7a54903468a98d4b2205a8843f3ece5bf0c4fd39",
+      "fingerprint": "a0e568d35a267440480f3125656096bb090e54b257c7dd246567b3195172ada4",
+      "safety_code": "44485 69863 08147 18585 22513 20850 43885 78436 93509 50695 52755 92697",
+      "qr_payload": "noo-device:v1:oOVo01omdEBIDzElZWCWuwkOVLJXx90kZWezGVFyraQ"
+    },
+    {
+      "name": "papa-tablet",
+      "x25519_private": "826f23c477c6af0f469b1d7f751d97bf6d6f7e19e334074fff4338cd68b852eb",
+      "x25519_public": "a2c80576816ac19ecd64be9415c5ce497ca099bb63ac06eec87a21dc3a0b3f3f",
+      "p256_private": "ee28d72ff4585e2c5ffee3233fe60fc64695ac635e4b4b539d9b14ce7c77579a",
+      "p256_public_x963": "04293479a6f60a734c70fff909b47027f666097e9a3279e250805cbcae6ccb4b63882975077cde2ecd313b1e4d58b3475ea7b31bed4f23a9836131db9619fc1039",
+      "card": "02a2c80576816ac19ecd64be9415c5ce497ca099bb63ac06eec87a21dc3a0b3f3f04293479a6f60a734c70fff909b47027f666097e9a3279e250805cbcae6ccb4b63882975077cde2ecd313b1e4d58b3475ea7b31bed4f23a9836131db9619fc1039",
+      "fingerprint": "d8ce880e6247ceb344a8554ad229e041cbebf24210f216e333e551b0d44f0b64",
+      "safety_code": "08563 16709 40785 46416 99668 89583 73067 96804 64019 76837 10609 00080",
+      "qr_payload": "noo-device:v1:2M6IDmJHzrNEqFVK0ingQcvr8kIQ8hbjM-VRsNRPC2Q"
+    },
+    {
+      "name": "outsider",
+      "x25519_private": "8d6dfb7a73b7e3bb6fed5b0b55a4679353728da7f10fcda9e648c6c91939e505",
+      "x25519_public": "021204ef2d5615b48ded263dccdea74d1be932ba7f35438c095d0edd5829cd5f",
+      "p256_private": "96f11f884f2ae7c82af8fc165114a8822e0fd1657dfb45f5e4f5b072e008bbfe",
+      "p256_public_x963": "04544c00d4a76fe4cb63fa5abcdcb42c5c4b44e411c3c3d3c61e0536149fa31e99531b51ab6f5d39c1c4fb5276d637ddbd1e5ae958abdc65dfa17aced02d6e696a",
+      "card": "02021204ef2d5615b48ded263dccdea74d1be932ba7f35438c095d0edd5829cd5f04544c00d4a76fe4cb63fa5abcdcb42c5c4b44e411c3c3d3c61e0536149fa31e99531b51ab6f5d39c1c4fb5276d637ddbd1e5ae958abdc65dfa17aced02d6e696a",
+      "fingerprint": "8b1123bb111f89a8e6d4b0b009e44df7cbd3fc88f370e4d45a30093e5a575bfe",
+      "safety_code": "13946 41680 22057 21502 27642 79479 48283 09758 57914 49936 53929 96542",
+      "qr_payload": "noo-device:v1:ixEjuxEfiajm1LCwCeRN98vT_IjzcOTUWjAJPlpXW_4"
+    }
+  ],
+  "safety_codes": [
+    {
+      "name": "zeros",
+      "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+      "safety_code": "00000 00000 00000 00000 00000 00000 00000 00000 00000 00000 00000 00000",
+      "qr_payload": "noo-device:v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "name": "ones",
+      "fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "safety_code": "77215 77215 77215 77215 77215 77215 77215 77215 77215 77215 77215 77215",
+      "qr_payload": "noo-device:v1:__________________________________________8"
+    },
+    {
+      "name": "counting",
+      "fingerprint": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "safety_code": "00280 31865 63450 95035 26620 58205 89790 21375 52952 84537 16122 47707",
+      "qr_payload": "noo-device:v1:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    }
+  ]
+}

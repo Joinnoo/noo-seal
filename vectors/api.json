@@ -1,0 +1,64 @@
+{
+  "about": "The client side of the HTTP API that isn't cryptography: send keys on new posts (B-002) and 429 rate_limited with Retry-After (RATE-1). JSON text is as a Go server sends it or as NooCore sends it; compare parsed JSON, not bytes.",
+  "spec": "docs/protocol/README.md",
+  "made_by": "app/NooCore/Tests/NooCoreTests/ProtocolVectors.swift",
+  "encoding": "bytes are lowercase hex; text is UTF-8",
+  "send_key": {
+    "about": "POST /v1/circles/{id}/posts carries send_key: 16 random bytes, base64url without padding (22 characters). Make it once per message, keep it with the draft, and send the same key on every retry until the server answers: the server stores one post per (author, send_key) and answers 200 with the first post on a repeat (201 the first time). A new message gets a new key.",
+    "pattern": "^[A-Za-z0-9_-]{22}$",
+    "create_post_body_json": "{\"ciphertext\":\"Tk9PUA==\",\"expires_at\":\"2026-10-30T18:30:00.000Z\",\"media\":[\"abababababababababababababababababababababababababababababababab\"],\"send_key\":\"cS1oX3dWbm9rZXktMDAwMQ\"}",
+    "create_post_body": {
+      "ciphertext": "Tk9PUA==",
+      "expires_at": "2026-10-30T18:30:00.000Z",
+      "media": ["abababababababababababababababababababababababababababababababab"],
+      "send_key": "cS1oX3dWbm9rZXktMDAwMQ"
+    }
+  },
+  "rate_limited": {
+    "about": "Every route may answer 429 {\"error\":\"rate_limited\"} with Retry-After in whole seconds. A phone never retries a 429 by itself: it keeps the draft (and its send key), tells the person when they can try again, and lets them. A missing or unreadable Retry-After means \"later\", with no time shown. HTTP dates are not used.",
+    "cases": [
+      {
+        "status": 429,
+        "retry_after": "3600",
+        "body": "{\"error\":\"rate_limited\",\"message\":\"too many requests; try again later\"}",
+        "code": "rate_limited",
+        "retry_after_seconds": 3600
+      },
+      {
+        "status": 429,
+        "retry_after": "86399",
+        "body": "{\"error\":\"rate_limited\",\"message\":\"too many requests; try again later\"}",
+        "code": "rate_limited",
+        "retry_after_seconds": 86399
+      },
+      {
+        "status": 429,
+        "retry_after": null,
+        "body": "{\"error\":\"rate_limited\",\"message\":\"\"}",
+        "code": "rate_limited",
+        "retry_after_seconds": null
+      },
+      {
+        "status": 429,
+        "retry_after": "Fri, 23 Oct 2026 18:30:00 GMT",
+        "body": "",
+        "code": null,
+        "retry_after_seconds": null
+      },
+      {
+        "status": 429,
+        "retry_after": "-5",
+        "body": "{\"error\":\"rate_limited\",\"message\":\"\"}",
+        "code": "rate_limited",
+        "retry_after_seconds": null
+      },
+      {
+        "status": 400,
+        "retry_after": "60",
+        "body": "{\"error\":\"bad_request\",\"message\":\"\"}",
+        "code": "bad_request",
+        "retry_after_seconds": null
+      }
+    ]
+  }
+}
