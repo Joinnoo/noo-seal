@@ -14,6 +14,9 @@ salts and nonces. The spec is [`../README.md`](../README.md). Every other implem
 - `refused.json` holds seals and blobs a hostile server or a broken disk could hand a phone
   (a flipped tag, the wrong circle or author, a relabelled epoch, chunks swapped, dropped or
   added). Every reader must refuse each one, with the error named there.
+- `contact-list.json` is your contacts list (U185, `../contact-list.md`), sealed and wrapped by NooCore (`ContactListTests`):
+  open it (HPKE is randomised, so it is not remade), refuse each of `refused`, and merge each of `merges`; `android/noo-core`'s
+  `ContactListTest.opensTheIphonesList` does.
 - `post-once.json` is one post sealed once for several circles, its thread and its tools
   (`../post-once.md`, made by `PostOnceVectors.swift`); `android/noo-core`'s
   `PostOnceVectorsTest` reproduces it.
@@ -67,6 +70,21 @@ Regenerate (only when the protocol changes on purpose, with a new version number
   byte for byte), a small file sealed with a fixed key and the chat message carrying it (RFC 6979, fully fixed;
   open it with `discussions.json`'s circle), the bodies a reader shows as a document or as text, and noo-seal's
   name cleaning. Made by `tools/noo-seal/nc/document_test.go` (`NOO_WRITE_DOCUMENT_VECTORS=1`).
+- `sealed-sender.json` (I22, protocol 12, `../../privacy/sealed-sender.md`) is sealed sender: the send pass, its
+  check and the `Noo-Send-Pass` header; delete codes and checks; EpochSeal version 2 (no author in the AAD) for a chat
+  message, a thread entry, a post body and a post key slip, each with its AAD, inner and sealed bytes and the author it
+  opens to; and the refused cases (v2 served as named, v1 served as sealed, a card that isn't the named author's). RFC
+  6979 signatures, fully fixed. Made by `tools/noo-seal/nc/sealed_vectors_test.go` (`NOO_WRITE_VECTORS=1`); the
+  server's `TestSealedVectorsMatchTheServer` checks its pass and delete checks against it.
+- `private-circles.json` (I25, protocol 13, `../../privacy/private-circles.md`) is private circles: a server credential
+  key and its public half, a circle's `M`, its public parameter and two sealed ids, a daily credential (the server's
+  answer and the phone's stored form), a presentation that verifies to the sealed id and day, send endorsements for
+  three members and a wake token for two of them, and a membership log entry v3 sealing a v2 entry, with its hash.
+  Fixed seeds and randomness, fully fixed. Made by `crypto/noo-circles/tests/vectors.rs`
+  (`NOO_WRITE_VECTORS=1 cargo test`); the proofs are in `crypto/noo-circles/SPEC.md`.
+  Android (I31): `android/noo-core`'s `PrivateCirclesTest` replays every case through the UniFFI bindings the phone
+  ships (`crypto/noo-circles-uniffi`, `app.noo.core.circles.ffi`): params, sealed ids, the credential, the presentation,
+  the endorsements and wake token, and the v3 entry with its hash.
 - `link-previews.json` (U129) is hand-written: the link a writer's phone previews, the fields read
   from a page's head, and what a reader keeps of a card (`../link-previews.md`); NooCore's
   `LinkPreviewVectorsTests` and `android/noo-core`'s `LinkPreviewVectorsTest` must give each one.

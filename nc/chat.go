@@ -393,8 +393,24 @@ var chatSignatureDomain = []byte("noo.chat-sig.v1")
 
 const ChatMaxBody = 16 * 1024
 
+// SealedAuthorID is the account the server names as the author of every sealed write (protocol 12): a reader finds the
+// real author inside the seal, signed.
+const SealedAuthorID = "a_5ea1ed00000000000000000000000000"
+
 // ChatSeal seals one message under the circle's current epoch; salt and nonce nil: fresh ones.
 func ChatSeal(kind int, id, author, channel, thread, ref string, body []byte, circle *CircleKeyring, device *DeviceIdentity,
+	nowMillis int64, salt, nonce []byte) ([]byte, error) {
+	return chatSeal(false, kind, id, author, channel, thread, ref, body, circle, device, nowMillis, salt, nonce)
+}
+
+// ChatSealV2 seals a message for a sealed write (sealed-sender.md §2.3): EpochSeal version 2, binding string(id) | "".
+// The inner bytes are ChatSeal's, which already name and sign the author.
+func ChatSealV2(kind int, id, author, channel, thread, ref string, body []byte, circle *CircleKeyring, device *DeviceIdentity,
+	nowMillis int64, salt, nonce []byte) ([]byte, error) {
+	return chatSeal(true, kind, id, author, channel, thread, ref, body, circle, device, nowMillis, salt, nonce)
+}
+
+func chatSeal(v2 bool, kind int, id, author, channel, thread, ref string, body []byte, circle *CircleKeyring, device *DeviceIdentity,
 	nowMillis int64, salt, nonce []byte) ([]byte, error) {
 	if err := chatCheck(kind, body, thread); err != nil {
 		return nil, err
@@ -407,17 +423,30 @@ func ChatSeal(kind int, id, author, channel, thread, ref string, body []byte, ci
 	w.LP(chatPadding(len(w.Data()))).LP(device.Card.Encoded())
 	signed := w.Data()
 	inner := NewWriter().Bytes(signed).LP(device.Sign(ChatSignedBytes(signed, circle.CurrentEpoch))).Data()
+	if v2 {
+		return EpochSealV2(inner, SealChatMessage, circle, IDAuthorBinding(id, ""), salt, nonce)
+	}
 	return EpochSeal(inner, SealChatMessage, circle, IDAuthorBinding(id, author), salt, nonce)
 }
 
 // ChatOpen opens a message the server served as id by author in circle's circle. log: the circle's verified log, which
-// must have ever added the signing card for that author.
+// must have ever added the signing card for that author. A version-2 seal (a sealed write) must be served as by
+// SealedAuthorID: its author is the one signed inside, and the message comes back with that author.
 func ChatOpen(data []byte, circle *CircleKeyring, id, author string, log *MembershipState) (*ChatMessage, error) {
-	epoch, _, _, err := EpochSealHeader(data, SealChatMessage)
+	version, epoch, _, _, err := EpochSealHeaderAny(data, SealChatMessage)
 	if err != nil {
 		return nil, err
 	}
-	plaintext, err := EpochOpen(data, SealChatMessage, circle, IDAuthorBinding(id, author))
+	sealed := version == EpochSealVersion2
+	if sealed != (author == SealedAuthorID) {
+		return nil, cryptoErr(BadFormat) // a named row is never v2, a sealed row never v1
+	}
+	var plaintext []byte
+	if sealed {
+		plaintext, err = EpochOpenV2(data, SealChatMessage, circle, IDAuthorBinding(id, ""))
+	} else {
+		plaintext, err = EpochOpen(data, SealChatMessage, circle, IDAuthorBinding(id, author))
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -437,6 +466,12 @@ func ChatOpen(data []byte, circle *CircleKeyring, id, author string, log *Member
 		}
 	}
 	signedID, circleID, signedAuthor, channel, thread, ref := strs[0], strs[1], strs[2], strs[3], strs[4], strs[5]
+	if sealed {
+		if !IsAccountID(signedAuthor) || signedAuthor == SealedAuthorID {
+			return nil, cryptoErr(BadSignature)
+		}
+		author = signedAuthor
+	}
 	ms, ok := r.U64()
 	if !ok {
 		return nil, bad

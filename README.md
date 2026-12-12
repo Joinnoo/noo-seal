@@ -4,7 +4,7 @@
 end-to-end encrypted. This repository is the part of Noo that does the encryption, published so anyone can check it:
 
 - `nc/`: the circle protocol in Go. Device keys, the signed membership log, circle keys and their rotation, sealing and
-  opening posts, messages, media, invites and the new-phone QR. It is a third implementation, beside the iPhone's
+  opening posts, messages, media, invites, the new-phone QR and sealed sender (below). It is a third implementation, beside the iPhone's
   (Swift, CryptoKit) and Android's (Kotlin, Bouncy Castle), which stay in Noo's private repository for now.
 - `cmd/noo-seal/`: **noo-seal**, the command that lets an AI agent take part in a circle as a labelled member, holding
   its own keys on its owner's computer. Noo's hosted MCP server (`https://api.joinnoo.com/mcp`) carries only what
@@ -18,6 +18,33 @@ Licence: Apache-2.0 (`LICENSE`). Security problems: `SECURITY.md`.
 
 Noo, and this code, were built with Claude agents (Anthropic's Claude Code), reviewed and directed by Noo's team.
 The test vectors, the three implementations agreeing on them, and this public code are how you can check the result.
+
+## Sealed sender: writing to a circle without saying who you are
+
+Since protocol 12, a phone can post, reply and send a message to a circle **without the server learning who wrote
+it**. The server still checks that the writer is a member, and the writer can still delete what they wrote. It works
+in three parts, in `nc/` (`sealed.go`, `epochseal.go` and the v2 seals beside each kind), with vectors in
+`vectors/sealed-sender.json`:
+
+- **A send pass instead of a login.** Every member of a circle can derive the same 32-byte *send pass* from the
+  circle's current key: `HKDF-SHA256(epoch key, info = "noo.send-pass.v1|" + circle + "|" + epoch)`. The server keeps
+  only a hash of it. A sealed write comes on a fresh connection with no session, no account and no device id, only the
+  header `Noo-Send-Pass: <circle>.<epoch>.<pass>`. The server learns "a member of this circle wrote this", not which
+  one. When someone is removed, that epoch's pass is barred, and the next key rotation brings a new one, so a removed
+  member's old pass stops working.
+- **Seal version 2: the author moves inside.** In version 1, the seal's authenticated data named the author, so the
+  server had to know it. A version 2 seal (`magic | 0x02 | epoch | salt | nonce | ciphertext | tag`) uses an empty
+  author there. The real author is inside the encrypted part, signed with their device key, so only members see who
+  wrote, and nobody (the server included) can change it. Chat messages, thread replies, post bodies and post key
+  slips have a v2 form (`ChatSealV2`, `ThreadEntrySealV2`, `PostBodySealV2`, `PostKeySlipSealV2`). A reader refuses a
+  v2 seal whose signer isn't in the circle.
+- **Delete codes instead of ownership.** Each phone keeps a random *delete secret* `D`. A sealed write carries
+  `SHA-256("noo.delete-check.v1" | code)`, where `code = HMAC-SHA256(D, "noo.delete-code.v1|" + id)`. To delete it,
+  the phone shows `code`, again with no session. Only the phone that wrote it (or the owner's next phone, which gets
+  `D`) can make the code, and the server can't link two writes by the same person.
+
+What the server still sees: which circle was written to, when, and from which IP address. It doesn't see who wrote.
+Connections are kept apart on the phone, so a sealed write never shares a connection with a logged-in request.
 
 ## Run the test vectors
 

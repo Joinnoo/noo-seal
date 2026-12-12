@@ -442,3 +442,56 @@ func TestPostBadBodiesAreRefused(t *testing.T) {
 	e, err := ThreadEntryOpen(unknown, keys, "r_x", "a_claire", nil)
 	eq(t, true, err == nil && e.Kind == 11, "unknown kind kept")
 }
+
+// A sealed post (sealed-sender.md §2.3): body and slips in EpochSeal version 2, no author in their AADs; the body's
+// signed author is the one a reader gets, and only when the server serves it as by SealedAuthorID.
+func TestPostSealedV2(t *testing.T) {
+	v := newPostOnce(t)
+	post := v.file.O("post")
+	postID := post.S("post_id")
+	payload, err := DecodePostOncePayload([]byte(post.S("payload_json")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys := v.postKeys(1)
+	claire := v.device("claire-phone").KotlinIdentity
+	body, err := PostBodySealV2(payload, keys, "a_claire", claire, -1, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	eq(t, byte(EpochSealVersion2), body[4], "body version byte")
+	family, ring := familyState(t), v.ring("family")
+	slip, err := PostKeySlipSealV2(keys, 1, postID, ring, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	eq(t, byte(EpochSealVersion2), slip[4], "slip version byte")
+	e, _ := PostKeySlipEpoch(slip)
+	eq(t, ring.CurrentEpoch, e, "slip epoch")
+	opened, err := PostKeySlipOpen(slip, postID, SealedAuthorID, ring)
+	if err != nil {
+		t.Fatal("slip v2:", err)
+	}
+	p, err := PostBodyOpen(body, opened, SealedAuthorID, family)
+	if err != nil {
+		t.Fatal("body v2:", err)
+	}
+	eq(t, "a_claire", p.Author, "the author signed inside")
+	eq(t, string(payload.Encoded()), string(p.Payload.Encoded()), "payload")
+	// Served as by its real author, or a v1 served as sealed: refused both ways.
+	_, err = PostBodyOpen(body, keys, "a_claire", family)
+	fails(t, "bad_format", err, "v2 body served as by its author")
+	_, err = PostBodyOpen(post.H("sealed"), keys, SealedAuthorID, family)
+	fails(t, "bad_format", err, "v1 body served as sealed")
+	_, err = PostKeySlipOpen(slip, postID, "a_claire", ring)
+	fails(t, "bad_format", err, "v2 slip served as by its author")
+	_, err = PostKeySlipOpen(slip, "p_00000000000000000000000000000000", SealedAuthorID, ring)
+	fails(t, "decryption_failed", err, "v2 slip under another post")
+	// A member signing as someone else: the card isn't theirs in the log; nor may anyone sign as the sealed author.
+	other, _ := PostBodySealV2(payload, keys, "a_00000000000000000000000000000abc", claire, -1, nil, nil)
+	_, err = PostBodyOpen(other, keys, SealedAuthorID, family)
+	fails(t, "bad_signature", err, "v2 naming another author")
+	self, _ := PostBodySealV2(payload, keys, SealedAuthorID, claire, -1, nil, nil)
+	_, err = PostBodyOpen(self, keys, SealedAuthorID, family)
+	fails(t, "bad_format", err, "v2 naming the sealed author")
+}
