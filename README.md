@@ -47,6 +47,12 @@ in three parts, in `nc/` (`sealed.go`, `epochseal.go` and the v2 seals beside ea
   send pass; inside, the reader is named and signed. Members see who read; the server sees only that someone in the
   circle did. A story's « vu » (`NOSV`) is sealed to the story's author's phones only, so other members don't learn who
   watched either. Phones send receipts 20–90 seconds later, at random, so the timing says less.
+- **Deleting without a name.** A sealed write is deleted by showing its delete code, without logging in. The
+  other phones still need to know: the author's signed delete notice is what lets them erase their kept copies. That
+  notice names its signer, so it is sealed under the circle's key (`nc/deletenotice.go`, kind `NODN`, vectors in
+  `vectors/sealed-delete-notices.json`). The server relays it to every phone in the circle without being able to read
+  it, so it still can't tell who deleted. A phone opens it with the circles it holds and checks the signature against
+  the circle's log, as for any delete notice.
 
 What the server still sees: which circle was written to, when, and from which IP address. It doesn't see who wrote.
 Connections are kept apart on the phone, so a sealed write never shares a connection with a logged-in request.
