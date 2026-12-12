@@ -76,6 +76,11 @@ Regenerate (only when the protocol changes on purpose, with a new version number
   opens to; and the refused cases (v2 served as named, v1 served as sealed, a card that isn't the named author's). RFC
   6979 signatures, fully fixed. Made by `tools/noo-seal/nc/sealed_vectors_test.go` (`NOO_WRITE_VECTORS=1`); the
   server's `TestSealedVectorsMatchTheServer` checks its pass and delete checks against it.
+- `sealed-receipts.json` (sealed sender step 2b) is « vu » without names: EpochSeal version 2 `NOOK` receipts, a chat
+  read mark (an `m_` message, and an `r_` reply in an older 1:1) and a story « vu », each with its AAD, inner and sealed
+  bytes and the reader it opens to; and the refused cases (served for another post, a card that isn't the named
+  reader's, a version-1 header, a story receipt with a time). RFC 6979 signatures, fully fixed. Made by
+  `tools/noo-seal/nc/receipt_vectors_test.go` (`NOO_WRITE_VECTORS=1`).
 - `private-circles.json` (I25, protocol 13, `../../privacy/private-circles.md`) is private circles: a server credential
   key and its public half, a circle's `M`, its public parameter and two sealed ids, a daily credential (the server's
   answer and the phone's stored form), a presentation that verifies to the sealed id and day, send endorsements for

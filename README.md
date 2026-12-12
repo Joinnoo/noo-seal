@@ -42,6 +42,10 @@ in three parts, in `nc/` (`sealed.go`, `epochseal.go` and the v2 seals beside ea
   `SHA-256("noo.delete-check.v1" | code)`, where `code = HMAC-SHA256(D, "noo.delete-code.v1|" + id)`. To delete it,
   the phone shows `code`, again with no session. Only the phone that wrote it (or the owner's next phone, which gets
   `D`) can make the code, and the server can't link two writes by the same person.
+- **Receipts without names.** « Vu » in a chat and on a story is a sealed receipt too (`nc/receipt.go`, kind `NOOK`,
+  version 2 only, vectors in `vectors/sealed-receipts.json`). Each one is a new row with a fresh id and no account,
+  sent with the send pass; inside, the reader is named and signed. Members see who read; the server sees only that
+  someone in the circle did. Phones send them 20–90 seconds later, at random, so the timing says less.
 
 What the server still sees: which circle was written to, when, and from which IP address. It doesn't see who wrote.
 Connections are kept apart on the phone, so a sealed write never shares a connection with a logged-in request.
