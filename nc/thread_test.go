@@ -187,3 +187,34 @@ func TestAChangeOfReactionSendsWhatTheSpecSays(t *testing.T) {
 	eq(t, "7:🙏", k("😂", "🙏"), "laugh → pray")
 	eq(t, "", k("🙏", "🙏"), "same")
 }
+
+// Sealed sender (protocol 12): a version-2 entry is served as by SealedAuthorID and opens with the author signed inside,
+// and only a device the logs know for that author vouches for it.
+func TestThreadEntrySealedV2(t *testing.T) {
+	v := newQuotes(t)
+	keys := v.keys()
+	o := v.q.Objs("entries")[0]
+	seal := func(author string) []byte {
+		b, err := ThreadEntrySealV2(int(o.L("kind")), o.S("id"), author, o.S("via"), o.S("ref"), o.H("body"), keys,
+			v.device(o.S("signer")).KotlinIdentity, o.L("created_at_ms"), nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	v2 := seal(o.S("author"))
+	e, err := ThreadEntryOpen(v2, keys, o.S("id"), SealedAuthorID, v.logs())
+	if err != nil {
+		t.Fatal("open v2:", err)
+	}
+	eq(t, o.S("author"), e.Author, "the author signed inside")
+	eq(t, KnownDevice, e.Signer, "known device")
+	_, err = ThreadEntryOpen(v2, keys, o.S("id"), o.S("author"), v.logs())
+	fails(t, "bad_format", err, "v2 served as by its author")
+	_, err = ThreadEntryOpen(o.H("sealed"), keys, o.S("id"), SealedAuthorID, v.logs())
+	fails(t, "bad_format", err, "v1 served as sealed")
+	_, err = ThreadEntryOpen(seal("a_00000000000000000000000000000abc"), keys, o.S("id"), SealedAuthorID, v.logs())
+	fails(t, "bad_signature", err, "v2 naming another author")
+	_, err = ThreadEntryOpen(v2, keys, o.S("id"), SealedAuthorID, nil)
+	fails(t, "bad_signature", err, "v2 with no log vouching")
+}

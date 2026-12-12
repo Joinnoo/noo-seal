@@ -306,9 +306,32 @@ func PostKeySlipSeal(postKeys *CircleKeyring, first uint64, postID, author strin
 	return EpochSeal(pt, SealPostKeySlip, circle, IDAuthorBinding(postID, author), salt, nonce)
 }
 
-// PostKeySlipOpen opens a slip with the circle's keys: the post's keys, as a keyring whose id is the post id.
+// PostKeySlipSealV2 seals the slip of a sealed post (sealed-sender.md §2.3): EpochSeal version 2, binding string(post
+// id) | "". The slip names no author; the body, signed inside, does.
+func PostKeySlipSealV2(postKeys *CircleKeyring, first uint64, postID string, circle *CircleKeyring, salt, nonce []byte) ([]byte, error) {
+	pt, err := PostKeySlipPlaintext(postKeys, first)
+	if err != nil {
+		return nil, err
+	}
+	return EpochSealV2(pt, SealPostKeySlip, circle, IDAuthorBinding(postID, ""), salt, nonce)
+}
+
+// PostKeySlipOpen opens a slip with the circle's keys: the post's keys, as a keyring whose id is the post id. A
+// version-2 slip must be served as by SealedAuthorID, and a version-1 one never is.
 func PostKeySlipOpen(data []byte, postID, author string, circle *CircleKeyring) (*CircleKeyring, error) {
-	pt, err := EpochOpen(data, SealPostKeySlip, circle, IDAuthorBinding(postID, author))
+	version, _, _, _, err := EpochSealHeaderAny(data, SealPostKeySlip)
+	if err != nil {
+		return nil, err
+	}
+	if (version == EpochSealVersion2) != (author == SealedAuthorID) {
+		return nil, cryptoErr(BadFormat)
+	}
+	var pt []byte
+	if version == EpochSealVersion2 {
+		pt, err = EpochOpenV2(data, SealPostKeySlip, circle, IDAuthorBinding(postID, ""))
+	} else {
+		pt, err = EpochOpen(data, SealPostKeySlip, circle, IDAuthorBinding(postID, author))
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -338,7 +361,7 @@ func PostKeySlipOpen(data []byte, postID, author string, circle *CircleKeyring) 
 
 // PostKeySlipEpoch is the circle epoch a slip was sealed under.
 func PostKeySlipEpoch(data []byte) (uint64, error) {
-	e, _, _, err := EpochSealHeader(data, SealPostKeySlip)
+	_, e, _, _, err := EpochSealHeaderAny(data, SealPostKeySlip)
 	return e, err
 }
 
@@ -388,6 +411,16 @@ func PostBodyBinding(author string) []byte { return NewWriter().String(author).D
 //
 // nowMillis < 0: now. salt, nonce nil: fresh ones.
 func PostBodySeal(p PostOncePayload, postKeys *CircleKeyring, author string, device *DeviceIdentity, nowMillis int64, salt, nonce []byte) ([]byte, error) {
+	return postBodySeal(false, p, postKeys, author, device, nowMillis, salt, nonce)
+}
+
+// PostBodySealV2 seals a sealed post's body (sealed-sender.md §2.3): EpochSeal version 2, binding string(""). The inner
+// bytes are PostBodySeal's, which already name and sign the author.
+func PostBodySealV2(p PostOncePayload, postKeys *CircleKeyring, author string, device *DeviceIdentity, nowMillis int64, salt, nonce []byte) ([]byte, error) {
+	return postBodySeal(true, p, postKeys, author, device, nowMillis, salt, nonce)
+}
+
+func postBodySeal(v2 bool, p PostOncePayload, postKeys *CircleKeyring, author string, device *DeviceIdentity, nowMillis int64, salt, nonce []byte) ([]byte, error) {
 	if p.Title != "" && !IsValidTitle(p.Title) {
 		return nil, BadTitle
 	}
@@ -403,20 +436,31 @@ func PostBodySeal(p PostOncePayload, postKeys *CircleKeyring, author string, dev
 	w.LP(paddingZeros(len(w.Data()))).LP(device.Card.Encoded())
 	body := w.Data()
 	inner := NewWriter().Bytes(body).LP(device.Sign(cat(postBodySigDomain, body))).Data()
+	if v2 {
+		return EpochSealV2(inner, SealPostBody, first, PostBodyBinding(""), salt, nonce)
+	}
 	return EpochSeal(inner, SealPostBody, first, PostBodyBinding(author), salt, nonce)
 }
 
-// PostBodyOpen opens a post with its keys; the signer must be a device the circle's log ever added for author.
+// PostBodyOpen opens a post with its keys; the signer must be a device the circle's log ever added for author. A
+// version-2 body (a sealed post) must be served as by SealedAuthorID: its author is the one signed inside, and the post
+// comes back with that author.
 func PostBodyOpen(data []byte, postKeys *CircleKeyring, author string, circleLog *MembershipState) (*OpenedPost, error) {
 	bad := cryptoErr(BadFormat)
-	gen, _, _, err := EpochSealHeader(data, SealPostBody)
+	version, gen, _, _, err := EpochSealHeaderAny(data, SealPostBody)
 	if err != nil {
 		return nil, err
 	}
-	if gen != 1 {
+	sealed := version == EpochSealVersion2
+	if gen != 1 || sealed != (author == SealedAuthorID) {
 		return nil, bad
 	}
-	pt, err := EpochOpen(data, SealPostBody, postKeys, PostBodyBinding(author))
+	var pt []byte
+	if sealed {
+		pt, err = EpochOpenV2(data, SealPostBody, postKeys, PostBodyBinding(""))
+	} else {
+		pt, err = EpochOpen(data, SealPostBody, postKeys, PostBodyBinding(author))
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -444,6 +488,12 @@ func PostBodyOpen(data []byte, postKeys *CircleKeyring, author string, circleLog
 	}
 	if !allZero(pad) {
 		return nil, BadPadding
+	}
+	if sealed {
+		if !IsAccountID(signedAuthor) || signedAuthor == SealedAuthorID {
+			return nil, bad
+		}
+		author = signedAuthor
 	}
 	m, known := circleLog.EverAdded[card.Fingerprint()]
 	if postID != postKeys.CircleID || signedAuthor != author || !card.Verify(sig, signed) || !known || !m.Card.Equal(card) || m.Account != author {

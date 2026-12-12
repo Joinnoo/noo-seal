@@ -181,3 +181,42 @@ func TestChatBodiesAndSealText(t *testing.T) {
 	_, err = ChatOpen(sealed, ring, in.ID, "a_papa", familyState(t))
 	fails(t, "decryption_failed", err, "served as Papa's")
 }
+
+// Sealed sender (protocol 12, sealed-sender.md §2.3): a version-2 seal leaves the author out of the AAD; the server serves
+// it as by SealedAuthorID, and the reader takes the author signed inside.
+func TestChatSealedV2(t *testing.T) {
+	f := load(t, "discussions.json")
+	log := familyState(t)
+	ring := discussionRing(f, 2)
+	o := f.Objs("messages")[0]
+	sealRing := discussionRing(f, o.U("epoch"))
+	signer := device(t, o.S("signer"))
+	seal := func(author string) []byte {
+		b, err := ChatSealV2(int(o.L("kind")), o.S("id"), author, o.S("channel"), o.S("thread"), o.S("ref"), o.H("body"),
+			sealRing, signer.KotlinIdentity, o.L("created_at_ms"), nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	v2 := seal(o.S("author"))
+	eq(t, byte(EpochSealVersion2), v2[4], "version byte")
+	m, err := ChatOpen(v2, ring, o.S("id"), SealedAuthorID, log)
+	if err != nil {
+		t.Fatal("open v2:", err)
+	}
+	eq(t, o.S("author"), m.Author, "the author signed inside")
+	eqHex(t, o.S("body"), m.Body, "body")
+	// The AAD's binding names no author: the same seal never opens as by its real author, nor a v1 as sealed.
+	_, err = ChatOpen(v2, ring, o.S("id"), o.S("author"), log)
+	fails(t, "bad_format", err, "v2 served as by its author")
+	_, err = ChatOpen(o.H("sealed"), ring, o.S("id"), SealedAuthorID, log)
+	fails(t, "bad_format", err, "v1 served as sealed")
+	_, err = ChatOpen(v2, ring, "m_00000000000000000000000000000000", SealedAuthorID, log)
+	fails(t, "decryption_failed", err, "v2 under another id")
+	// A member signing as someone else: the card isn't theirs in the log.
+	_, err = ChatOpen(seal("a_00000000000000000000000000000abc"), ring, o.S("id"), SealedAuthorID, log)
+	fails(t, "bad_signature", err, "v2 naming another author")
+	_, err = ChatOpen(seal(SealedAuthorID), ring, o.S("id"), SealedAuthorID, log)
+	fails(t, "bad_signature", err, "v2 naming the sealed author")
+}

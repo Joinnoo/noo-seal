@@ -104,6 +104,18 @@ func ThreadSignedBytes(body []byte, generation uint64) []byte {
 // nowMillis < 0: now. salt, nonce nil: fresh ones.
 func ThreadEntrySeal(kind int, id, author, via, ref string, body []byte, postKeys *CircleKeyring, device *DeviceIdentity,
 	nowMillis int64, salt, nonce []byte) ([]byte, error) {
+	return threadEntrySeal(false, kind, id, author, via, ref, body, postKeys, device, nowMillis, salt, nonce)
+}
+
+// ThreadEntrySealV2 seals an entry for a sealed write (sealed-sender.md §2.3): EpochSeal version 2, binding
+// string(entry id) | "". The inner bytes are ThreadEntrySeal's, which already name and sign the author.
+func ThreadEntrySealV2(kind int, id, author, via, ref string, body []byte, postKeys *CircleKeyring, device *DeviceIdentity,
+	nowMillis int64, salt, nonce []byte) ([]byte, error) {
+	return threadEntrySeal(true, kind, id, author, via, ref, body, postKeys, device, nowMillis, salt, nonce)
+}
+
+func threadEntrySeal(v2 bool, kind int, id, author, via, ref string, body []byte, postKeys *CircleKeyring, device *DeviceIdentity,
+	nowMillis int64, salt, nonce []byte) ([]byte, error) {
 	if err := checkEntry(kind, body); err != nil {
 		return nil, err
 	}
@@ -115,16 +127,30 @@ func ThreadEntrySeal(kind int, id, author, via, ref string, body []byte, postKey
 	w.LP(paddingZeros(len(w.Data()))).LP(device.Card.Encoded())
 	signed := w.Data()
 	inner := NewWriter().Bytes(signed).LP(device.Sign(ThreadSignedBytes(signed, postKeys.CurrentEpoch))).Data()
+	if v2 {
+		return EpochSealV2(inner, SealThreadEntry, postKeys, IDAuthorBinding(id, ""), salt, nonce)
+	}
 	return EpochSeal(inner, SealThreadEntry, postKeys, IDAuthorBinding(id, author), salt, nonce)
 }
 
 // ThreadEntryOpen opens an entry; it is KnownDevice when one of the known logs ever added its device for author.
+// A version-2 seal (a sealed write) must be served as by SealedAuthorID: its author is the one signed inside, and only
+// a KnownDevice vouches for it (any member could sign a name not theirs with a card of their own), else BadSignature.
 func ThreadEntryOpen(data []byte, postKeys *CircleKeyring, id, author string, known []*MembershipState) (*ThreadEntry, error) {
-	generation, _, _, err := EpochSealHeader(data, SealThreadEntry)
+	version, generation, _, _, err := EpochSealHeaderAny(data, SealThreadEntry)
 	if err != nil {
 		return nil, err
 	}
-	pt, err := EpochOpen(data, SealThreadEntry, postKeys, IDAuthorBinding(id, author))
+	sealed := version == EpochSealVersion2
+	if sealed != (author == SealedAuthorID) {
+		return nil, cryptoErr(BadFormat)
+	}
+	var pt []byte
+	if sealed {
+		pt, err = EpochOpenV2(data, SealThreadEntry, postKeys, IDAuthorBinding(id, ""))
+	} else {
+		pt, err = EpochOpen(data, SealThreadEntry, postKeys, IDAuthorBinding(id, author))
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -145,6 +171,12 @@ func ThreadEntryOpen(data []byte, postKeys *CircleKeyring, id, author string, kn
 	cardBytes, ok9 := r.LP()
 	if !(ok0 && ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9) {
 		return nil, bad
+	}
+	if sealed {
+		if !IsAccountID(signedAuthor) || signedAuthor == SealedAuthorID {
+			return nil, cryptoErr(BadSignature)
+		}
+		author = signedAuthor
 	}
 	signed := ThreadSignedBytes(pt[:r.Offset], generation)
 	sig, ok := r.LP()
@@ -170,6 +202,9 @@ func ThreadEntryOpen(data []byte, postKeys *CircleKeyring, id, author string, kn
 			signer = KnownDevice
 			break
 		}
+	}
+	if sealed && signer != KnownDevice {
+		return nil, cryptoErr(BadSignature)
 	}
 	return &ThreadEntry{Kind: kind, ID: id, PostID: postID, Author: author, Via: via, Ref: ref, CreatedAtMillis: int64(ms),
 		Body: body, Generation: generation, Card: card, Signer: signer}, nil
