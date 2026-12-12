@@ -82,6 +82,11 @@ Regenerate (only when the protocol changes on purpose, with a new version number
   to 4 copies), with its fixed keys and the viewer it opens to. Refused cases: a card that isn't the named reader's, a
   version-1 header, a view opened by a phone that isn't the author's, served for another post, or signed by the wrong
   card. RFC 6979 signatures, fully fixed. Made by `tools/noo-seal/nc/receipt_vectors_test.go` (`NOO_WRITE_VECTORS=1`).
+- `sealed-delete-notices.json` (I22 119–122) is the delete notice of a sealed delete. Each post notice of
+  `delete-notices.json` is sealed, byte for byte, under the circle's key: EpochSeal version 2 `NODN`, info
+  `noo.delete-notice.v1`, no binding. A reader tries each circle it holds, then checks the inner notice as usual
+  (`inner_notice_valid`). Refused cases: opened under another circle, an inner naming another circle, a circle notice,
+  a version-1 header. Made by `tools/noo-seal/nc/deletenotice_vectors_test.go` (`NOO_WRITE_VECTORS=1`).
 - `private-circles.json` (I25, protocol 13, `../../privacy/private-circles.md`) is private circles: a server credential
   key and its public half, a circle's `M`, its public parameter and two sealed ids, a daily credential (the server's
   answer and the phone's stored form), a presentation that verifies to the sealed id and day, send endorsements for
