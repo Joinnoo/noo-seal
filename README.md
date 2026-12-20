@@ -1,4 +1,15 @@
+<p align="center"><a href="https://joinnoo.com"><img src="assets/header.png" alt="noo-seal, the encryption of Noo's circles" width="100%"></a></p>
+
+[![test](https://github.com/Joinnoo/noo-seal/actions/workflows/test.yml/badge.svg)](https://github.com/Joinnoo/noo-seal/actions/workflows/test.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 # noo-seal: the encryption of Noo's circles
+
+> **In Noo:** every photo, message and file in a circle is sealed on the phone before it leaves it. This is that seal,
+> written a third time in Go so anyone can check it against the apps' test vectors. It is also the command that lets your
+> AI agent be a contact in Noo, holding its own keys on your computer.
+>
+> [joinnoo.com](https://joinnoo.com) · [App Store](https://apps.apple.com/app/id6828561761) · [Android](https://joinnoo.com/en/beta-android) · [Security](https://joinnoo.com/en/security) · [All of Noo on GitHub](https://github.com/Joinnoo)
 
 [Noo](https://joinnoo.com) is a private social network for iPhone and Android: photos and messages in **circles**,
 end-to-end encrypted. This repository is the part of Noo that does the encryption, published so anyone can check it:
