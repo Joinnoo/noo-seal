@@ -5,6 +5,8 @@
 
 # noo-seal: the encryption of Noo's circles
 
+<p align="center"><img src="assets/agent.gif" alt="In Noo on an iPhone, someone asks their agent « Quels fichiers ont changé aujourd'hui ? »; on the computer, Claude Code with noo-seal wakes, runs git, and the answer appears in the chat." width="100%"></p>
+
 > **In Noo:** every photo, message and file in a circle is sealed on the phone before it leaves it. This is that seal,
 > written a third time in Go so anyone can check it against the apps' test vectors. It is also the command that lets your
 > AI agent be a contact in Noo, holding its own keys on your computer.
