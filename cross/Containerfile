@@ -1,0 +1,17 @@
+# The builder for noo-seal with private circles (the core, core/noo-agent, linked by cgo) on Linux and Windows: Rust,
+# Go, and the C cross compilers, in a container, so nothing is installed on the host. No build context: the repo is
+# mounted read-only when it runs (build.sh). The same pinned images as server/Containerfile (rust:1.99.1-trixie,
+# golang:1.27.5); Debian's cross gcc and MinGW-w64 for the C parts (SQLite, ring, cgo) and the static link.
+FROM golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS go
+
+FROM rust:1.99.1-trixie@sha256:8a4e90c7946b74626488b1446f712c0fe0ed1a596cbd3d871684bc9c5433ae07
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
+      gcc-x86-64-linux-gnu libc6-dev-amd64-cross gcc-aarch64-linux-gnu libc6-dev-arm64-cross gcc-mingw-w64-x86-64 \
+      >/dev/null && rm -rf /var/lib/apt/lists/* && \
+    rustup target add x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-pc-windows-gnu
+COPY --from=go /usr/local/go /usr/local/go
+ENV PATH=/usr/local/go/bin:$PATH GOTOOLCHAIN=local GOFLAGS=-mod=readonly
+# Not root (trivy DS-0002): the builder owns only Cargo's home and the folders build.sh mounts its caches and output on.
+RUN useradd -m -u 1000 builder && mkdir -p /usr/local/cargo/registry /target /out /home/builder/go && \
+    chown -R builder /usr/local/cargo /target /out /home/builder/go
+USER builder

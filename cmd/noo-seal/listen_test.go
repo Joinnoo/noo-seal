@@ -352,6 +352,32 @@ func TestListenRunsTheCommandWithTheOpenedBatch(t *testing.T) {
 	if !strings.Contains(string(b), `"untrusted"`) {
 		t.Fatal("the batch doesn't say its text is untrusted")
 	}
+	// K10: a sealed write (a circle with a send pass) is served as by a_5ea1ed…, no member. Claire's wakes the agent,
+	// named as hers; the agent's own sealed write doesn't.
+	sealedSays := func(author string, dev *nc.DeviceIdentity, text string) string {
+		body, err := nc.ChatMessageBody(text, nil, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		mid := nc.NewMessageID()
+		sb, err := nc.ChatSealV2(nc.ChatKindMessage, mid, author, "", "", "", body, ring, dev, time.Now().UnixMilli(), nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		return f.say(mid, nc.SealedAuthorID, sb)
+	}
+	os.Remove(out)
+	sealedSays("a_agent_one", id, "moi-même, scellé")
+	ms := sealedSays("a_claire", claire, "Concernant le html")
+	waitFor("a run for Claire's sealed message", func() bool { _, err := os.Stat(out); return err == nil })
+	b, _ = os.ReadFile(out)
+	doc.Messages = nil
+	if err := json.Unmarshal(b, &doc); err != nil || len(doc.Messages) != 1 || doc.Messages[0]["id"] != ms ||
+		doc.Messages[0]["author"] != "a_claire" || doc.Messages[0]["text"] != "Concernant le html" || doc.Messages[0]["mine"] != nil {
+		t.Fatalf("the sealed batch: %s", b)
+	}
 	// --circle: a circle not named never wakes it.
 	os.Remove(out)
 	setOnly := func(o ...string) { w.stateMu.Lock(); l.only = o; w.stateMu.Unlock() }

@@ -41,6 +41,19 @@ func (c *Client) Link(secretB64URL string, card []byte) (*Claim, error) {
 	return &out, c.Do("POST", "/v1/agents/link", map[string]any{"link_secret": secretB64URL, "device_public_key": card}, &out)
 }
 
+// RedeemInvite is POST /v1/agent-invites/redeem (D26): this computer's card for the invitation its owner's phone made;
+// a request their phone shows, nothing paired yet.
+func (c *Client) RedeemInvite(invite, tag string, card []byte, name, provider string) error {
+	return c.Do("POST", "/v1/agent-invites/redeem", map[string]any{"invite": invite, "pairing_tag": tag, "device_public_key": card,
+		"name": name, "provider": provider}, nil)
+}
+
+// InviteWaits is GET /v1/agent-invites/{invite} (D26): nil while the owner hasn't answered, a 404 once they refused or
+// it ended.
+func (c *Client) InviteWaits(invite string) error {
+	return c.Do("GET", "/v1/agent-invites/"+invite, nil, nil)
+}
+
 func (c *Client) Claim(secretB64URL string) (*Claim, error) {
 	var out Claim
 	return &out, c.Do("POST", "/v1/agents/claim", map[string]string{"pairing_secret": secretB64URL}, &out)
@@ -106,6 +119,8 @@ type ChatMessage struct {
 	Cursor     int64  `json:"cursor"`
 	Ciphertext []byte `json:"ciphertext"`
 	Deleted    bool   `json:"deleted"`
+	// W2: a private circle's message, already opened by the core (`private latest`); never from the server's JSON.
+	Private map[string]any `json:"-"`
 }
 
 type ChatPage struct {

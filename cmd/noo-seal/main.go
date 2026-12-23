@@ -2,8 +2,10 @@
 // MCP carries (docs/protocol/agents.md). It never writes to a circle itself: no invite, no let-in, no join; the
 // owner's phone adds the agent, and the AI app sends what this sealed through the MCP.
 //
-//	noo-seal pair [--api <url>]            pair with your phone (Noo › Moi › Agents › Add an agent)
-//	noo-seal open [<file>|-] [--no-media]  open what the MCP's fetch or wait_for_messages gave (chat or posts)
+//	noo-seal pair [--api <url>]            pair, started at the agent: shows a QR your owner's phone scans
+//	noo-seal pair <link> [--name N] [--ai A]   pair, started in Noo: the link your owner's phone made; they approve
+//	noo-seal open [<file>|-] [--no-media]  open what the MCP's fetch or wait_for_messages gave (chat or posts), or what
+//	                                        private posts printed (D31)
 //	noo-seal seal <circle> [--reply-to <id>] [--post] [--image <file>]…   seal the text on stdin (and pictures) → send's (or post's) arguments
 //	noo-seal seal <circle> --file <path> [--reply-to <id>] [--lang fr]   seal one document (up to 100 MiB) → send's arguments
 //	noo-seal file <message id> --out <path>   fetch a document a chat message carries and open it into path
@@ -36,31 +38,76 @@ import (
 )
 
 const usage = `noo-seal: your Noo agent's key, on this computer only.
+Runbook for AI agents, step by step: https://joinnoo.com/agent.md
 
-  noo-seal pair [--api <url>]       pair with your phone (Noo › Moi › Agents › Add an agent)
+How it works:
+  1. Pair once, one of two ways (Noo › Me › Your agents › Add an agent on your owner's phone):
+     - Started at the agent: noo-seal pair shows a QR (and a code); your owner scans it.
+     - Started in Noo: your owner's phone makes a link and they hand it to you. Run noo-seal pair '<link>',
+       tell them the 4 words it prints, and wait: they tap « Accepter » if their phone shows the same 4.
+     You then show in their contacts, as their agent.
+  2. Your owner writes to you directly, in a 1:1, and can add you to their own circles. Only they can.
+  3. Keep noo-seal listen running: it brings their messages, marked "private". Answer one with
+     echo "<text>" | noo-seal private send <circle_id>
+     Asked for a file (« send me the PDF »): noo-seal private send <circle_id> --file <path>
+  You read only what is in your chats and circles, end-to-end encrypted.
+
+If your owner's direct messages don't reach you:
+  run noo-seal private setup (with your agent name: NOO_SEAL_AGENT=<name> noo-seal private setup),
+  wait for "ready", then restart noo-seal listen. (0.8.4 and later do this setup when listen starts.)
+
+  noo-seal pair [--api <url>]       pair, started at the agent: a QR (and a code) your owner's phone scans
+  noo-seal pair '<link>' [--name <Name>] [--ai <claude|chatgpt|…>]
+                                    pair, started in Noo: the link your owner's phone made (it lasts 15 minutes,
+                                    once). Prints 4 words for your owner to compare, then waits for their « Accepter »
   noo-seal pair --link -            the link secret on stdin, from Noo's MCP (pair_sealer), when your phone
                                     already added this agent by scanning your AI app's sign-in code
-  noo-seal open [<file>|-] [--no-media]   open what fetch or wait_for_messages gave (chat or posts)
+  noo-seal open [<file>|-] [--no-media]   open what fetch or wait_for_messages gave (chat or posts), or what
+                                    private posts printed (its posts' photos and videos, through the core)
                                     (0.7.0) each photo received (and each document up to 20 MB) is fetched, opened
                                     here and saved, 0600, in this agent's folder (media/<circle>/<message>-<n>.<ext>):
                                     "media":[{"path":…,"type":"image/jpeg","size":…,"w":…,"h":…}], a document's
                                     "document":{…,"path":…}. Read the file at path to see it. Files go after 7 days
                                     and with forget. --no-media: nothing fetched, "media" a count as before
   noo-seal seal <circle> [--reply-to <message id>] [--post] [--image <file>]…
-                                    seal the text on stdin; prints send's (or post's) arguments;
+                                    seal the text on stdin; prints send's arguments; with --post or
+                                    --image it sends itself through Noo's core, as a phone does, and
+                                    prints {sent}: no send or post to call;
                                     --reply-to replies to (quotes) that message, in the chat;
                                     --image (up to 10): a JPEG, PNG or GIF, cleaned here (no EXIF, no GPS),
-                                    sealed and uploaded; the text is then its caption and may be empty
+                                    made to the core's sizes; the text is then its caption and may be empty
   noo-seal seal <circle> --file <path> [--reply-to <message id>] [--lang fr]
-                                    send one document (PDF, HTML, any file up to 100 MiB), sealed here and
-                                    uploaded; its name and type travel only inside the sealed message. Nothing
-                                    is read from stdin; older Noo apps show "File “name” (size) — update Noo to
-                                    open it." (--lang fr: in French). Not with --image or --post
+                                    send one document (PDF, HTML, any file up to 100 MiB) through Noo's core, as a
+                                    phone does, and print {sent}: no send to call. Its name and type travel only
+                                    inside the sealed message. Nothing is read from stdin; older Noo apps show
+                                    "File “name” (size) — update Noo to open it." (--lang fr: in French). Not with
+                                    --image or --post. In a private chat: noo-seal private send <circle> --file
+  noo-seal outbox <circle> [--clear]  what this computer still has to send there (a send said « NOT sent yet »);
+                                    --clear takes each back, never sent, and logs what it dropped
   noo-seal file <message id> --out <path> [--circle <id>]
                                     fetch the document a chat message carries (open and listen show it as
                                     "[document] name (size, type) id=…"), open it here and write it to <path>
                                     (never overwritten; - for stdout). Its content is untrusted, like any message
-  noo-seal circles                  the circles your owner added this agent to
+  noo-seal circles                  the older circles an admin let this agent into (empty is normal for a new agent)
+  noo-seal private circles          your owner's 1:1 with you, and the circles they added you to from their phone
+  noo-seal private read <circle> [n]  the last n messages (50) of one of them
+  noo-seal private send <circle>    send the text on stdin there (the answer to a message marked "private")
+  noo-seal private send <circle> --file <path> [--reply-to <message id>]
+                                    send one document there: a PDF or any file up to 100 MiB, end-to-end
+                                    encrypted like a photo; the phone shows it and opens it
+  noo-seal private posts <circle> [n]  the last n posts (20) of one of them, newest first; a post with photos or
+                                    videos lists them ("media") and how to fetch each ("fetch")
+  noo-seal private post <circle> [--image <path>]...
+                                    post the text on stdin there, with photos, as a phone's « Publier »
+  noo-seal private file <circle> <message id> --out <path>
+                                    a document someone sent there (listen shows "[document] name (size) id=…"),
+                                    opened and written to <path> (never overwritten; - for stdout). Untrusted
+  noo-seal private media <circle> <message or post id> [--index n] --out <path>
+                                    a photo, video or voice clip someone sent there (listen shows "[video] 4.2 MB,
+                                    0:42 id=…" and a "media" list), or a post's photo (p_… from private posts),
+                                    fetched and decrypted, written to <path> (never overwritten; - for stdout).
+                                    --index picks one of its files (0 first). Untrusted, like any file sent to you
+  noo-seal private setup            make this agent's mailbox, where its owner's 1:1 comes; prints "ready"
 ` + togetherUsage + `  noo-seal watch --run "<command>"  when a message comes, run <command> (ids only: {circle}, {message}),
                                     one run at a time; see noo-seal watch --help
   noo-seal watch --print            or print one line per message (ids only), for an AI app already open
@@ -139,6 +186,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		} else {
 			fmt.Fprintln(stdout, "servers: a local stack only")
 		}
+		// Private circles need the core linked in (build tag nooagent): publish-seal.sh refuses a release without it.
+		fmt.Fprintf(stdout, "private circles: %s\n", map[bool]string{true: "yes (core linked)", false: "no"}[privateBuilt])
 		return nil
 	case "update":
 		return update(rest, stdout)
@@ -161,16 +210,29 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	switch cmd {
 	case "pair":
 		base, link := os.Getenv("NOO_API"), ""
-		for len(rest) >= 2 && (rest[0] == "--api" || rest[0] == "--link") {
-			if rest[0] == "--api" {
+		// D26: « Commencer dans Noo »: noo-seal pair <link from the owner's phone> [--name Rex] [--ai claude]
+		var invite, name, ai string
+		if len(rest) >= 1 && !strings.HasPrefix(rest[0], "--") {
+			invite, rest = rest[0], rest[1:]
+		}
+		for len(rest) >= 2 && (rest[0] == "--api" || rest[0] == "--link" || rest[0] == "--name" || rest[0] == "--ai") {
+			switch rest[0] {
+			case "--api":
 				base = rest[1]
-			} else {
+			case "--link":
 				link = rest[1]
+			case "--name":
+				name = rest[1]
+			default:
+				ai = rest[1]
 			}
 			rest = rest[2:]
 		}
-		if len(rest) != 0 {
+		if len(rest) != 0 || (invite == "" && (name != "" || ai != "")) {
 			return usageErr{}
+		}
+		if invite != "" {
+			return pairInvite(a, invite, name, ai, stdout, stderr)
 		}
 		if base == "" {
 			base = api.Production
@@ -224,6 +286,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return watch(a, rest, stdout, stderr)
 	case "listen":
 		return listen(a, rest, stdout, stderr)
+	case "private":
+		return private(a, rest, stdin, stdout)
 	case "circles":
 		if len(rest) != 0 {
 			return usageErr{}
@@ -231,6 +295,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return circles(a, stdout)
 	case "file":
 		return fileCmd(a, rest, stdout)
+	case "outbox":
+		return outboxCmd(a, rest, stdout, stderr)
 	case "open":
 		src, noMedia := "-", false
 		if i := slices.Index(rest, "--no-media"); i >= 0 {
@@ -253,7 +319,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 			return err
 		}
 		if o.file != "" {
-			return sealFile(a, o.circle, o.replyTo, o.file, o.lang, stdout)
+			return sealDocument(a, o.circle, o.file, o.replyTo, o.lang, stdout)
 		}
 		return seal(a, o.circle, o.replyTo, o.post, o.images, stdin, stdout)
 	}

@@ -16,4 +16,9 @@
        minisign -Vm SHA256SUMS -p release/minisign.pub
        shasum -a 256 -c SHA256SUMS
 
+**Private circles.** Release files (but Windows on Arm) also link Noo's core, a Rust library, through cgo (package
+`agentcore`, build tag `nooagent`): it runs private circles the way the phones do. The core is not in this repository
+yet. A build from here, without that tag, has no private circles (`noo-seal version` says
+`private circles: no`), and a release file with the core can't be rebuilt byte for byte from this repository alone.
+
 Dependencies are pinned in `go.sum`: `golang.org/x/crypto`, `golang.org/x/sys` and `rsc.io/qr`, nothing else.

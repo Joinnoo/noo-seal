@@ -2,10 +2,8 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -14,6 +12,7 @@ import (
 	"time"
 
 	"noo/seal/api"
+	"noo/seal/nc"
 	"noo/seal/store"
 )
 
@@ -23,11 +22,9 @@ import (
 // noo-seal open, as always. Ignored: its own messages, other agents' (unless --agents: two agents could answer each
 // other forever), circles it isn't let in. At most watchMaxRuns runs an hour.
 const (
-	watchIdle       = 60 * time.Second // no byte for this long (the server pings every 25 s): reconnect
-	watchResync     = 60 * time.Second // re-read the chat even with no hint, in case one was dropped
-	watchBackoffMax = 60 * time.Second
-	watchMaxRuns    = 30
-	watchWaitPoll   = 60 * time.Second // --wait: how often to look again for a pairing, or for the lock
+	watchResync   = 60 * time.Second // re-read the chat even with no hint, in case one was dropped
+	watchMaxRuns  = 30
+	watchWaitPoll = 60 * time.Second // --wait: how often to look again for a pairing, or for the lock
 )
 
 const watchUsage = `noo-seal watch --run "<command>" [--timeout <duration>] [--agents]
@@ -39,11 +36,16 @@ noo-seal watch --print [--wait] [--agents]
               plugin monitor): ids only, never a word
   --wait      wait, quietly, until this agent is paired and no other watch runs for it, instead of stopping
   --timeout   stop a run after this long (default 15m)
-  --agents    also wake for other agents' messages (off: two agents could answer each other forever)`
+  --agents    also wake for other agents' messages (off: two agents could answer each other forever)
+  In a private circle (after noo-seal private setup) the same, on each wake: $NOO_PRIVATE is 1, and the agent reads
+  with noo-seal private read {circle} and answers with noo-seal private send {circle}.`
 
 var safeID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,100}$`)
 
-type trigger struct{ circle, message string }
+type trigger struct {
+	circle, message string
+	private         bool // W2: read with `noo-seal private read`, not Noo's MCP
+}
 
 type watcher struct {
 	s       *session
@@ -58,12 +60,15 @@ type watcher struct {
 	now     func() time.Time
 	// D17: listen takes each message that passes the filters here, instead of the one-run-per-circle queue.
 	onMessage func(m api.ChatMessage)
+	// W2: a wake for a private circle (kind "wake") syncs the core (startPrivate); nil in a build without it.
+	onPrivate func()
 	name      string     // "watch" or "listen", for the log
 	stateMu   sync.Mutex // the agent's circles (s.a.State), synced by the reader, opened from by listen's batches
 
 	mu      sync.Mutex
 	cursor  int64
 	ready   map[string]bool
+	kindsMu sync.Mutex                   // kinds: the reader's, and the private syncer's (considerPrivate)
 	kinds   map[string]map[string]string // circle → account → kind
 	queue   []trigger                    // one per circle, the newest message, in arrival order
 	wake    chan struct{}
@@ -114,6 +119,7 @@ func watch(a *store.Agent, args []string, stdout, stderr io.Writer) error {
 		return err
 	}
 	w.s = s
+	w.onPrivate = startPrivate(context.Background(), a, w.say, w.considerPrivate)
 	return w.loop(context.Background())
 }
 
@@ -165,36 +171,14 @@ func (w *watcher) loop(ctx context.Context) error {
 		go w.runner(ctx)
 	}
 	go w.reader(ctx)
-	backoff := time.Second
-	for {
-		start, gotReady := w.now(), false
-		err := w.s.c.Live(ctx, watchIdle, func(h api.Hint) {
-			if h.Kind == "ready" {
-				gotReady = true
-			}
-			if h.Kind == "ready" || h.Kind == "chat" || h.Kind == "approved" {
-				w.nudge(w.poke)
-			}
-		})
-		if ctx.Err() != nil {
-			return ctx.Err()
+	hold := newLiveHold(w.s.c, w.say)
+	hold.now = w.now
+	return hold.run(ctx, func(h api.Hint) {
+		if h.Kind == "ready" || h.Kind == "chat" || h.Kind == "approved" {
+			w.nudge(w.poke)
 		}
-		var ae *api.Error
-		if errors.As(err, &ae) && ae.Status == 401 {
-			return refuse("this agent's session ended (revoked, or expired): pair it again")
-		}
-		if gotReady || w.now().Sub(start) > 30*time.Second {
-			backoff = time.Second
-		}
-		wait := backoff + time.Duration(rand.Int64N(int64(backoff)/2+1))
-		w.say("live channel closed (%v); again in %s", err, wait.Round(100*time.Millisecond))
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(wait):
-		}
-		backoff = min(2*backoff, watchBackoffMax)
-	}
+		onWake(w.onPrivate)(h)
+	})
 }
 
 func (w *watcher) say(f string, a ...any) {
@@ -268,9 +252,63 @@ func (w *watcher) consider(m api.ChatMessage) {
 			return
 		}
 	}
-	if !w.agents && w.kindOf(m.CircleID, m.Author) == "agent" {
+	author := m.Author // who wrote it; m stays as served, so it still opens later
+	if author == nc.SealedAuthorID {
+		// K10: a sealed write (a circle with a send pass) is served as by no member: its author is signed inside. Judged
+		// by a_5ea1ed…, it was "not known: an agent" and dropped, so an owner's every message there went unheard.
+		var ok bool
+		if author, ok = w.sealedAuthor(m); !ok {
+			w.say("%s in %s: a sealed message that didn't open; left out", m.ID, m.CircleID)
+			return
+		}
+		if author == w.s.a.Secrets.AccountID {
+			return
+		}
+	}
+	if !w.agents && w.kindOf(m.CircleID, author) == "agent" {
 		return
 	}
+	w.take(m)
+}
+
+// sealedAuthor opens a sealed write with its circle's key and log to read who signed it.
+func (w *watcher) sealedAuthor(m api.ChatMessage) (string, bool) {
+	w.stateMu.Lock()
+	defer w.stateMu.Unlock()
+	c := w.s.a.State.Circles[m.CircleID]
+	if c == nil {
+		return "", false
+	}
+	l, err := nc.MembershipLogFromExported(m.CircleID, c.Log)
+	if err != nil {
+		return "", false
+	}
+	r, err := nc.KeyringFromExported(c.Keyring)
+	if err != nil || r.CircleID != m.CircleID {
+		return "", false
+	}
+	cm, err := nc.ChatOpen(m.Ciphertext, r, m.ID, m.Author, l.State)
+	if err != nil {
+		return "", false
+	}
+	return cm.Author, true
+}
+
+// considerPrivate: a private circle's new message, from the core (startPrivate), past where watch was. The server
+// doesn't say who in a private circle is an agent: an account seen as an agent in a named circle is one here too;
+// otherwise it counts as a person (watchMaxRuns, or listen's --max-runs, still bounds two agents answering each other).
+func (w *watcher) considerPrivate(m api.ChatMessage) {
+	if m.Author == w.s.a.Secrets.AccountID {
+		return
+	}
+	if !w.agents && w.knownAgent(m.Author) {
+		return
+	}
+	w.take(m)
+}
+
+// take: a message past the filters, to listen's batcher, or to the one-run-per-circle queue.
+func (w *watcher) take(m api.ChatMessage) {
 	if w.onMessage != nil {
 		w.onMessage(m)
 		return
@@ -283,18 +321,34 @@ func (w *watcher) consider(m api.ChatMessage) {
 			return
 		}
 	}
-	w.queue = append(w.queue, trigger{m.CircleID, m.ID})
+	w.queue = append(w.queue, trigger{m.CircleID, m.ID, m.Private != nil})
 	w.nudge(w.wake)
 }
 
+func (w *watcher) knownAgent(account string) bool {
+	w.kindsMu.Lock()
+	defer w.kindsMu.Unlock()
+	for _, ks := range w.kinds {
+		if ks[account] == "agent" {
+			return true
+		}
+	}
+	return false
+}
+
 func (w *watcher) kindOf(circle, account string) string {
-	if k, ok := w.kinds[circle][account]; ok {
+	w.kindsMu.Lock()
+	k, ok := w.kinds[circle][account]
+	w.kindsMu.Unlock()
+	if ok {
 		return k
 	}
 	ms, err := w.s.c.Members(circle)
 	if err != nil {
 		return "agent" // not known: don't wake (safer than a loop)
 	}
+	w.kindsMu.Lock()
+	defer w.kindsMu.Unlock()
 	w.kinds[circle] = map[string]string{}
 	for _, m := range ms {
 		w.kinds[circle][m.AccountID] = m.Kind
@@ -359,6 +413,9 @@ func (w *watcher) execRun(ctx context.Context, t trigger) error {
 	command := strings.NewReplacer("{circle}", t.circle, "{message}", t.message).Replace(w.command)
 	cmd, stop := shellCommand(command)
 	cmd.Env = append(os.Environ(), "NOO_CIRCLE_ID="+t.circle, "NOO_MESSAGE_ID="+t.message, "NOO_SEAL_AGENT="+w.s.a.Name)
+	if t.private {
+		cmd.Env = append(cmd.Env, "NOO_PRIVATE=1") // read with `noo-seal private read`, answer with `private send`
+	}
 	cmd.Stdout, cmd.Stderr = w.out, w.log
 	cmd.WaitDelay = 5 * time.Second
 	if err := cmd.Start(); err != nil {
@@ -379,6 +436,11 @@ func (w *watcher) execRun(ctx context.Context, t trigger) error {
 // printLine (--print): one line per message for an AI app that is already open, as a Claude Code plugin monitor reads
 // it: the ids and what to do, never the message's words (the agent reads them through Noo's MCP and noo-seal open).
 func (w *watcher) printLine(_ context.Context, t trigger) error {
+	if t.private {
+		_, err := fmt.Fprintf(w.out, "noo: new message in private circle %s (message %s): read it with noo-seal private read %s, then answer with noo-seal private send %s if it's for you.\n",
+			t.circle, t.message, t.circle, t.circle)
+		return err
+	}
 	_, err := fmt.Fprintf(w.out, "noo: new message in circle %s (message %s): fetch it with Noo's tools and noo-seal open, then answer if it's for you.\n",
 		t.circle, t.message)
 	return err

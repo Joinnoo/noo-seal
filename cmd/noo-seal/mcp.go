@@ -70,7 +70,7 @@ func mcpHeaders(a *store.Agent, stdout, stderr io.Writer) error {
 			if serr := a.SaveSecrets(); serr != nil {
 				return serr
 			}
-			fmt.Fprintln(stderr, "noo-seal: your owner stopped this AI app's sign-in on their phone (Noo › Moi › Agents). It stays stopped until they allow it again.")
+			fmt.Fprintln(stderr, "noo-seal: your owner stopped this AI app's sign-in on their phone (Noo › Me › Your agents). It stays stopped until they allow it again.")
 			return err
 		}
 		if err != nil {

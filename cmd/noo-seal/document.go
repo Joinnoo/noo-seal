@@ -4,20 +4,18 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"mime"
 	"os"
-	"path/filepath"
 	"strings"
-	"time"
 
 	"noo/seal/api"
 	"noo/seal/nc"
 	"noo/seal/store"
 )
 
-// U148, documents (artifacts/u148/spec.md): `seal --file` sends one file as a chat message, sealed here like a photo
-// (NOOM, a fresh file key) and uploaded first; its name, type and size travel only inside the sealed message. `file`
-// fetches one back and opens it here. Circle and group chats only: a post's replies carry no documents.
+// U148, documents (artifacts/u148/spec.md): `seal --file` sends one file as a chat message; its name, type and size travel
+// only inside the sealed message. K7: it goes through the core, as a phone's « + › Document » (`sendDocument`), in a named
+// circle as in a private one, a 1:1 or a group; `private file` opens one from a private chat. `file` fetches one back from
+// a named circle's chat and opens it here. A post's replies carry no documents.
 
 // documentLine is how open, listen and file name a document to an agent: `[document] rapport.pdf (120 KB,
 // application/pdf) id=m_…`.
@@ -25,65 +23,20 @@ func documentLine(f *nc.ChatFile, id string) string {
 	return fmt.Sprintf("[document] %s (%s, %s) id=%s", f.Name, nc.DocumentSize(f.Media.PlaintextSize, "en"), f.Media.ContentType, id)
 }
 
-// documentType is a file's content type from its extension (Go's table, then the system's), without parameters;
-// application/octet-stream when unknown or not a plain `type/subtype`.
-func documentType(name string) string {
-	t := mime.TypeByExtension(strings.ToLower(filepath.Ext(name)))
-	if i := strings.IndexByte(t, ';'); i >= 0 {
-		t = t[:i]
-	}
-	t = strings.ToLower(strings.TrimSpace(t))
-	if !nc.DocumentContentTypeValid(t) {
-		return "application/octet-stream"
-	}
-	return t
-}
-
-// readDocument reads one file to send, refusing one over 100 MiB before reading it all.
-func readDocument(path string) ([]byte, error) {
+// openDocument opens one file to send (K7: before the core is opened), refusing what isn't a file or is over 100 MiB.
+func openDocument(path string) (*os.File, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, refuse("can't read %s", path)
 	}
-	defer f.Close()
 	if st, err := f.Stat(); err != nil || !st.Mode().IsRegular() {
+		f.Close()
 		return nil, refuse("%s isn't a file", path)
 	} else if st.Size() > nc.DocumentMaxBytes {
+		f.Close()
 		return nil, refuse("%s is over 100 MB: a document can be at most 100 MiB", path)
 	}
-	b, err := io.ReadAll(io.LimitReader(f, nc.DocumentMaxBytes+1))
-	if err != nil {
-		return nil, refuse("can't read %s", path)
-	}
-	if len(b) > nc.DocumentMaxBytes {
-		return nil, refuse("%s is over 100 MB: a document can be at most 100 MiB", path)
-	}
-	return b, nil
-}
-
-// sealFile is `seal <circle> --file <path>`: no text from stdin (the message's text is the fallback old apps show).
-func sealFile(a *store.Agent, circle, replyTo, path, lang string, stdout io.Writer) error {
-	if replyTo != "" && !nc.IsMessageID(replyTo) {
-		return refuse("--reply-to takes a message id (m_…)")
-	}
-	b, err := readDocument(path)
-	if err != nil {
-		return err
-	}
-	name, ct := nc.CleanDocumentName(path), documentType(path)
-	s, h, err := sealSession(a, circle)
-	if err != nil {
-		return err
-	}
-	blob, key := nc.MediaSeal(b, ct, 0, nil, nil)
-	if _, err := s.c.PutBlob(blob); err != nil {
-		return uploadRefusal(err)
-	}
-	in, err := nc.SealChatDocument(key, name, lang, replyTo, s.a.Secrets.AccountID, h.ring, s.me, time.Now().UnixMilli())
-	if err != nil {
-		return refuse("didn't seal (%s)", errName(err))
-	}
-	return printJSON(stdout, map[string]any{"circle_id": circle, "message": in})
+	return f, nil
 }
 
 type sealArgs struct {

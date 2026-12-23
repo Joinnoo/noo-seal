@@ -23,8 +23,11 @@ var RealUse = "no"
 // Version is set at build time.
 var Version = "0.1.0-dev"
 
-// ProtocolVersion is what the apps send as Noo-Protocol (noo-core's NOO_PROTOCOL_VERSION).
-var ProtocolVersion = "8"
+// ProtocolVersion is what noo-seal sends as Noo-Protocol. 12: it opens sealed writes (protocol 12), as its core does.
+// K10: at 8 it made every named circle it is in not sealed-ready again each time it spoke after its core (14), and a
+// phone that had written sealed there then waited for ever (409 named_only). Not 13 (private routes) nor 14 (moves):
+// those stay its core's.
+var ProtocolVersion = "12"
 
 // CheckServer: the local stack always, the production API only with RealUse, nothing else ever.
 func CheckServer(base string) error {

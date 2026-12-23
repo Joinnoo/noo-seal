@@ -39,6 +39,8 @@ type Secrets struct {
 	MCPTokenExpires int64  `json:"mcp_token_expires,omitempty"`
 	MCPTokenMade    int64  `json:"mcp_token_made,omitempty"`
 	VaultKey        []byte `json:"vault_key"`
+	// Option C: the key that opens this agent's mailbox (the server keeps only its check), made at `private setup`.
+	MailboxAccess []byte `json:"mailbox_access,omitempty"`
 }
 
 // Circle is one circle the agent was added to, as last verified.

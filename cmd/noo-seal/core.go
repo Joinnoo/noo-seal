@@ -12,7 +12,6 @@ import (
 
 	"noo/seal/api"
 	"noo/seal/nc"
-	"noo/seal/photo"
 	"noo/seal/store"
 )
 
@@ -280,6 +279,10 @@ func open(a *store.Agent, src string, noMedia bool, stdin io.Reader, stdout io.W
 	if json.Unmarshal(b, &probe) != nil {
 		return refuse("not JSON: give open what fetch or wait_for_messages answered")
 	}
+	// D31: what `private posts` printed (a private circle's: no routed_posts), opened through the core.
+	if probe["posts"] != nil && probe["circle"] != nil && probe["routed_posts"] == nil {
+		return openPrivatePosts(a, b, noMedia, stdout)
+	}
 	s, err := newSession(a)
 	if err != nil {
 		return err
@@ -310,7 +313,7 @@ func open(a *store.Agent, src string, noMedia bool, stdin io.Reader, stdout io.W
 		}
 		return printJSON(stdout, out)
 	}
-	return refuse("neither a chat page (messages) nor a posts page (routed_posts)")
+	return refuse("neither a chat page (messages) nor a posts page (routed_posts, or what private posts printed)")
 }
 
 // openChat opens a chat page; jobs are the files its messages carry, for saveMedia (D19).
@@ -319,6 +322,10 @@ func (s *session) openChat(page api.ChatPage, hs map[string]*held) (map[string]a
 	opened := make([]*nc.ChatMessage, len(page.Messages)) // D21: for the polls and lists
 	var jobs []mediaJob
 	for i, m := range page.Messages {
+		if m.Private != nil { // W2: opened by the core already
+			msgs = append(msgs, m.Private)
+			continue
+		}
 		o := map[string]any{"id": m.ID, "circle_id": m.CircleID}
 		h := hs[m.CircleID]
 		if h != nil && h.name != "" {
@@ -336,7 +343,7 @@ func (s *session) openChat(page api.ChatPage, hs map[string]*held) (map[string]a
 				break
 			}
 			opened[i] = cm
-			o["author"] = m.Author
+			o["author"] = cm.Author // a sealed write's signed author, never a_5ea1ed… (K10)
 			o["at"] = time.UnixMilli(cm.CreatedAtMillis).UTC().Format(time.RFC3339)
 			if cm.Thread != "" {
 				o["thread"] = cm.Thread
@@ -344,7 +351,7 @@ func (s *session) openChat(page api.ChatPage, hs map[string]*held) (map[string]a
 			if cm.Ref != "" && cm.Kind == nc.ChatKindMessage {
 				o["reply_to"] = cm.Ref // the message it quotes (U125)
 			}
-			if m.Author == s.a.Secrets.AccountID {
+			if cm.Author == s.a.Secrets.AccountID {
 				o["mine"] = true
 			}
 			if c := cm.Content(); c != nil && c.File != nil {
@@ -438,75 +445,30 @@ func seal(a *store.Agent, circle, replyTo string, post bool, images []string, st
 	if text == "" && len(images) == 0 {
 		return refuse("nothing to seal: the text comes on stdin")
 	}
-	// D15: the pictures are cleaned (EXIF and GPS gone) before anything goes to the server.
 	if len(images) > maxSealImages {
 		return refuse("at most %d pictures at once", maxSealImages)
 	}
 	if len(images) > 0 && replyTo != "" {
 		return refuse("a photo can't quote a message: send it without --reply-to")
 	}
-	pics, err := makePhotos(images)
-	if err != nil {
-		return err
+	// K3 (« Pourquoi un agent serait différent d'un user ? Il faut utiliser les mêmes cores »): photos and posts
+	// go through the core the phones run (core/noo-agent): its photo_plan, its seal, its upload, its message or post,
+	// sent from here. noo-seal has no photo or post path of its own any more.
+	if post || len(images) > 0 {
+		return sealThroughCore(a, circle, text, post, images, stdout)
+	}
+	if replyTo != "" && !nc.IsMessageID(replyTo) {
+		return refuse("--reply-to takes a message id (m_…)")
 	}
 	s, h, err := sealSession(a, circle)
 	if err != nil {
 		return err
 	}
-	author, now := s.a.Secrets.AccountID, time.Now().UnixMilli()
-	media, previews, err := uploadPhotos(s.c, pics)
-	if err != nil {
-		return err
-	}
-	if !post && len(media) > 0 {
-		in, err := nc.SealChatPhotos(media, previews, text, author, h.ring, s.me, now)
-		if err != nil {
-			return refuse("didn't seal (%s)", errName(err))
-		}
-		return printJSON(stdout, map[string]any{"circle_id": circle, "message": in})
-	}
-	if !post {
-		if replyTo != "" && !nc.IsMessageID(replyTo) {
-			return refuse("--reply-to takes a message id (m_…)")
-		}
-		in, err := nc.SealChatText(text, replyTo, author, h.ring, s.me, now)
-		if err != nil {
-			return refuse("didn't seal (%s)", errName(err))
-		}
-		return printJSON(stdout, map[string]any{"circle_id": circle, "message": in})
-	}
-	id := nc.NewPostID()
-	keys := nc.NewPostKeys(id)
-	meta := nc.RoutedCircle{ID: circle, Name: h.name}
-	payload := nc.PostOncePayload{Caption: text, Circles: []nc.RoutedCircle{meta}}
-	hashes, small := []string{}, []string{}
-	for _, k := range media {
-		payload.Media = append(payload.Media, nc.PostMediaKey(k))
-		hashes = append(hashes, k.Sha256)
-	}
-	if len(media) > 0 {
-		payload.Previews = []nc.PostMediaKey{}
-		for _, k := range previews {
-			payload.Previews = append(payload.Previews, nc.PostMediaKey(k))
-			small = append(small, k.Sha256)
-		}
-	}
-	body, err := nc.PostBodySeal(payload, keys, author, s.me, now, nil, nil)
+	in, err := nc.SealChatText(text, replyTo, s.a.Secrets.AccountID, h.ring, s.me, time.Now().UnixMilli())
 	if err != nil {
 		return refuse("didn't seal (%s)", errName(err))
 	}
-	slip, err := nc.PostKeySlipSeal(keys, 1, id, author, h.ring, nil, nil)
-	if err != nil {
-		return refuse("didn't seal (%s)", errName(err))
-	}
-	out := map[string]any{
-		"id": id, "body": nc.B64(body), "media": hashes, "entries": []any{},
-		"slips": []map[string]any{{"circle_id": circle, "epoch": h.ring.CurrentEpoch, "slip": nc.B64(slip)}},
-	}
-	if len(small) > 0 {
-		out["previews"] = small
-	}
-	return printJSON(stdout, map[string]any{"post": out})
+	return printJSON(stdout, map[string]any{"circle_id": circle, "message": in})
 }
 
 // sealSession opens a session and the circle, ready to seal for: let in, holding the current key, no removal since.
@@ -547,54 +509,6 @@ func sealSession(a *store.Agent, circle string) (*session, *held, error) {
 // D15: at most this many pictures in one message or post (the apps' chat cap, ChatPhotos.MAX_PHOTOS).
 const maxSealImages = 10
 
-// makePhotos reads and cleans each picture (photo.Make), before anything is sent: a bad file stops it all.
-func makePhotos(paths []string) ([]*photo.Made, error) {
-	var out []*photo.Made
-	for _, p := range paths {
-		f, err := os.Open(p)
-		if err != nil {
-			return nil, refuse("can't read %s", p)
-		}
-		b, err := io.ReadAll(io.LimitReader(f, photo.MaxInputBytes+1))
-		f.Close()
-		if err != nil {
-			return nil, refuse("can't read %s", p)
-		}
-		if len(b) > photo.MaxInputBytes {
-			return nil, refuse("%s is over 64 MB", p)
-		}
-		m, err := photo.Make(b)
-		if err != nil {
-			return nil, refuse("%s: %v", p, err)
-		}
-		out = append(out, m)
-	}
-	return out, nil
-}
-
-// uploadPhotos seals each photo and its preview under their own fresh file keys (NOOM, as the phones do) and uploads
-// the sealed bytes. The keys stay here; they travel only inside the sealed message or post. Previews line up with the
-// photos: after the first missing one, the rest are left out (as the apps do).
-func uploadPhotos(c *api.Client, pics []*photo.Made) (media, previews []nc.MediaKey, err error) {
-	gap := false
-	for _, m := range pics {
-		blob, key := nc.MediaSeal(m.Photo, "image/jpeg", 0, nil, nil)
-		if _, err := c.PutBlob(blob); err != nil {
-			return nil, nil, uploadRefusal(err)
-		}
-		media = append(media, key)
-		if gap = gap || m.Preview == nil; gap {
-			continue
-		}
-		pblob, pkey := nc.MediaSeal(m.Preview, "image/jpeg", 0, nil, nil)
-		if _, err := c.PutBlob(pblob); err != nil {
-			return nil, nil, uploadRefusal(err)
-		}
-		previews = append(previews, pkey)
-	}
-	return media, previews, nil
-}
-
 func uploadRefusal(err error) error {
 	var ae *api.Error
 	if errors.As(err, &ae) {
@@ -604,7 +518,7 @@ func uploadRefusal(err error) error {
 		case ae.Status == 507:
 			return refuse("the server is short of disk space; try again later")
 		case ae.Code == "agent_paused":
-			return refuse("your owner paused this agent in Noo › Moi › Agents")
+			return refuse("your owner paused this agent in Noo › Me › Your agents")
 		}
 	}
 	return err

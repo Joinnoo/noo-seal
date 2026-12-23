@@ -537,9 +537,8 @@ func TestTwoAgentsOfOneOwner(t *testing.T) {
 	}
 
 	// A post, sealed once with its slip, opened by the other agent.
-	p := runJSON(t, "seal --post", func(w io.Writer) error {
-		return seal(one, f.circle, "", true, nil, strings.NewReader("Le compte rendu de la semaine"), w)
-	})
+	// K3: an agent's posts go through the core now; a member's phone posts here (phonePhotos).
+	p := phonePhotos(t, one, f.circle, nil, "Le compte rendu de la semaine", true)
 	mcpSend(t, srv.URL, "tok-a_agent_one", "/v1/posts", p["post"])
 	posts := runJSON(t, "open posts", func(w io.Writer) error {
 		return open(two, "-", false, bytes.NewReader(mcpFetch(t, srv.URL, "tok-a_agent_two", "/v1/circles/"+f.circle+"/posts")), w)
@@ -556,9 +555,7 @@ func TestTwoAgentsOfOneOwner(t *testing.T) {
 	if err := os.WriteFile(cam, cameraJPEG(t), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	pic := runJSON(t, "seal --image", func(w io.Writer) error {
-		return seal(one, f.circle, "", false, []string{cam}, strings.NewReader("Le gâteau de Mamie\n"), w)
-	})
+	pic := phonePhotos(t, one, f.circle, []string{cam}, "Le gâteau de Mamie\n", false)
 	if strings.Contains(mustJSON(pic), "gâteau") || len(f.blobs) != 2 {
 		t.Fatalf("seal --image: %v (%d files uploaded)", pic, len(f.blobs))
 	}
@@ -639,9 +636,7 @@ func TestTwoAgentsOfOneOwner(t *testing.T) {
 			t.Fatal("EXIF or GPS went out with the photo")
 		}
 	}
-	pp := runJSON(t, "seal --image --post", func(w io.Writer) error {
-		return seal(one, f.circle, "", true, []string{cam, cam}, strings.NewReader(""), w)
-	})
+	pp := phonePhotos(t, one, f.circle, []string{cam, cam}, "", true)
 	if m := pp["post"].(map[string]any); len(m["media"].([]any)) != 2 || len(m["previews"].([]any)) != 2 {
 		t.Fatalf("seal --image --post: %v", m)
 	}
@@ -662,7 +657,7 @@ func TestTwoAgentsOfOneOwner(t *testing.T) {
 		t.Fatal("a photo sealed as a quote")
 	}
 
-	// U148: a document. Sealed and uploaded here; its name and type only inside the seal; the other agent sees it as a
+	// U148: a document, from a member's phone (K7: noo-seal's own goes through the core, TestPrivateDocument…). Sealed and uploaded here; its name and type only inside the seal; the other agent sees it as a
 	// [document] line and fetches it with noo-seal file. Several messages later, so file walks back through pages.
 	pdf := filepath.Join(dir, "Compte rendu.pdf")
 	pdfBytes := bytes.Repeat([]byte("%PDF-1.4 le compte rendu\n"), 50_000)
@@ -670,9 +665,7 @@ func TestTwoAgentsOfOneOwner(t *testing.T) {
 		t.Fatal(err)
 	}
 	blobsBefore := len(f.blobs)
-	sd := runJSON(t, "seal --file", func(w io.Writer) error {
-		return sealFile(one, f.circle, m0["id"].(string), pdf, "fr", w)
-	})
+	sd := phoneDocument(t, one, f.circle, m0["id"].(string), pdf, "fr")
 	if j := mustJSON(sd); strings.Contains(j, "Compte") || strings.Contains(j, "pdf") || len(f.blobs) != blobsBefore+1 {
 		t.Fatalf("seal --file: %v (%d files uploaded)", j, len(f.blobs)-blobsBefore)
 	}
@@ -732,7 +725,7 @@ func TestTwoAgentsOfOneOwner(t *testing.T) {
 	if hf, err := os.Create(huge); err != nil || hf.Truncate(nc.DocumentMaxBytes+1) != nil || hf.Close() != nil {
 		t.Fatal("can't make a big file")
 	}
-	if err := sealFile(one, f.circle, "", huge, "", io.Discard); err == nil || !strings.Contains(err.Error(), "over 100 MB") {
+	if _, err := openDocument(huge); err == nil || !strings.Contains(err.Error(), "over 100 MB") {
 		t.Fatalf("over the cap: %v", err)
 	}
 

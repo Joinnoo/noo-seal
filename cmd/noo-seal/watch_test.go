@@ -125,7 +125,7 @@ func TestWatch(t *testing.T) {
 	m1 := claireSays("Qui vient dimanche ?")
 	select {
 	case tr := <-runs:
-		if tr != (trigger{f.circle, m1}) || time.Since(sent) > time.Second {
+		if tr != (trigger{circle: f.circle, message: m1}) || time.Since(sent) > time.Second {
 			t.Fatalf("run %v after %s", tr, time.Since(sent))
 		}
 	case <-time.After(3 * time.Second):
@@ -142,7 +142,7 @@ func TestWatch(t *testing.T) {
 	gate <- struct{}{}
 	select {
 	case tr := <-runs:
-		if tr != (trigger{f.circle, m3}) {
+		if tr != (trigger{circle: f.circle, message: m3}) {
 			t.Fatalf("second run %v, want Claire's newest %s", tr, m3)
 		}
 	case <-time.After(3 * time.Second):
@@ -180,7 +180,7 @@ func TestWatchRunsTheOwnersCommand(t *testing.T) {
 	a := &store.Agent{Name: "one", Home: dir}
 	w := &watcher{s: &session{a: a}, command: `printf '%s %s %s %s' {circle} {message} "$NOO_CIRCLE_ID" "$NOO_MESSAGE_ID" > ` + out,
 		timeout: time.Minute, log: io.Discard, out: io.Discard}
-	if err := w.execRun(context.Background(), trigger{"c_famille", "m_42"}); err != nil {
+	if err := w.execRun(context.Background(), trigger{circle: "c_famille", message: "m_42"}); err != nil {
 		t.Fatal(err)
 	}
 	if b, _ := os.ReadFile(out); string(b) != "c_famille m_42 c_famille m_42" {
@@ -190,7 +190,7 @@ func TestWatchRunsTheOwnersCommand(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), w.timeout)
 	defer cancel()
 	start := time.Now()
-	if err := w.execRun(ctx, trigger{"c_famille", "m_43"}); err == nil || time.Since(start) > 10*time.Second {
+	if err := w.execRun(ctx, trigger{circle: "c_famille", message: "m_43"}); err == nil || time.Since(start) > 10*time.Second {
 		t.Fatalf("a run past its timeout: %v after %s", err, time.Since(start))
 	}
 	for _, bad := range []string{"c_x; rm -rf ~", "$(id)", "a b", ""} {
@@ -216,7 +216,7 @@ func TestWatchPrint(t *testing.T) {
 	out := &lockedBuf{}
 	w := &watcher{s: &session{a: &store.Agent{Name: "one"}}, print: true, log: io.Discard, out: out, now: time.Now}
 	w.run = w.printLine
-	if err := w.run(context.Background(), trigger{"c_famille", "m_42"}); err != nil {
+	if err := w.run(context.Background(), trigger{circle: "c_famille", message: "m_42"}); err != nil {
 		t.Fatal(err)
 	}
 	want := "noo: new message in circle c_famille (message m_42): fetch it with Noo's tools and noo-seal open, then answer if it's for you.\n"

@@ -27,7 +27,7 @@ import (
 // else needs comparing.
 func pair(a *store.Agent, base string, stdout, stderr io.Writer) error {
 	if a.Paired() {
-		return refuse("this agent is already paired. To start again: revoke it in Noo › Moi › Agents, then noo-seal forget")
+		return refuse("this agent is already paired. To start again: revoke it in Noo › Me › Your agents, then noo-seal forget")
 	}
 	c, err := api.New(base, "")
 	if err != nil {
@@ -54,12 +54,12 @@ func pair(a *store.Agent, base string, stdout, stderr io.Writer) error {
 		return err
 	}
 	if typed {
-		fmt.Fprintf(stderr, "On your phone: Noo › Moi › Agents › Add an agent, and type this code (or scan the QR below):\n\n    %s\n\n%s\n", code, qrText(q))
+		fmt.Fprintf(stderr, "On your phone: Noo › Me › Your agents › Add an agent, and type this code (or scan the QR below):\n\n    %s\n\n%s\n", code, qrText(q))
 		if os.Getenv("NOO_SEAL_SHOW_TEXT") == "1" { // the e2e's phone reads the QR's text, having no camera
 			fmt.Fprintf(stderr, "  %s\n\n", text)
 		}
 	} else {
-		fmt.Fprintf(stderr, "On your phone: Noo › Moi › Agents › Add an agent, and scan this QR. Can't scan? Copy the text below and tap « Paste ».\n\n%s\n  %s\n\n", qrText(q), text)
+		fmt.Fprintf(stderr, "On your phone: Noo › Me › Your agents › Add an agent, and scan this QR. Can't scan? Copy the text below and tap « Paste ».\n\n%s\n  %s\n\n", qrText(q), text)
 	}
 	// An AI app may fold a command's output away, QR included: the same code and QR open as a page on this computer.
 	shown := ""
@@ -112,12 +112,12 @@ func pair(a *store.Agent, base string, stdout, stderr io.Writer) error {
 		if n := strings.TrimSpace(got.OwnerName); n != "" {
 			whose = n + "'s"
 		}
-		fmt.Fprintf(stderr, "Paired with %s Noo. Add this agent to a circle from your phone: the circle › Members › Add my agent.\n", whose)
+		fmt.Fprintf(stderr, "Paired with %s Noo. You are in their contacts: they can write to you now. Keep noo-seal listen running to get their messages.\n", whose)
 		if unconfirmed {
 			// I11 A-M5: whoever saw the typed code first could have typed it on their own phone. The phone that did
-			// has this code: if Noo › Moi › Agents › this agent › Compare doesn't show it, run noo-seal forget.
+			// has this code: if Noo › Me › Your agents › this agent › Compare doesn't show it, run noo-seal forget.
 			owner := pairing.PairCode(got.OwnerCard)
-			fmt.Fprintf(stderr, "The phone that typed the code shows %s (Noo › Moi › Agents › this agent › Compare). If yours doesn't, someone else typed it: run noo-seal forget.\n", owner)
+			fmt.Fprintf(stderr, "The phone that typed the code shows %s (Noo › Me › Your agents › this agent › Compare). If yours doesn't, someone else typed it: run noo-seal forget.\n", owner)
 			return printJSON(stdout, map[string]any{"paired": got.AccountID, "owner_code": owner})
 		}
 		return printJSON(stdout, map[string]any{"paired": got.AccountID})
@@ -130,7 +130,7 @@ func pair(a *store.Agent, base string, stdout, stderr io.Writer) error {
 // comes from the server unchecked, so it is pinned unconfirmed, as for a typed code.
 func pairLink(a *store.Agent, base, link string, stdout, stderr io.Writer) error {
 	if a.Paired() {
-		return refuse("this agent is already paired. To start again: revoke it in Noo › Moi › Agents, then noo-seal forget")
+		return refuse("this agent is already paired. To start again: revoke it in Noo › Me › Your agents, then noo-seal forget")
 	}
 	c, err := api.New(base, "")
 	if err != nil {
@@ -168,11 +168,117 @@ func pairLink(a *store.Agent, base, link string, stdout, stderr io.Writer) error
 		whose = n + "'s"
 	}
 	// Ibis on D11: the server alone vouched for this card, so the phone marks it unchecked until its owner compares
-	// this code with the one the agent's page shows (Noo › Moi › Agents › the agent › Compare).
+	// this code with the one the agent's page shows (Noo › Me › Your agents › the agent › Compare).
 	code := pairing.PairCode(me.Card.Encoded())
-	fmt.Fprintf(stderr, "Paired with %s Noo. Add this agent to a circle from your phone: the circle › Members › Add my agent.\n", whose)
-	fmt.Fprintf(stderr, "This agent's code is %s: to be sure no one swapped its key, compare it with the one in Noo › Moi › Agents › this agent › Compare.\n", code)
+	fmt.Fprintf(stderr, "Paired with %s Noo. You are in their contacts: they can write to you now. Keep noo-seal listen running to get their messages.\n", whose)
+	fmt.Fprintf(stderr, "This agent's code is %s: to be sure no one swapped its key, compare it with the one in Noo › Me › Your agents › this agent › Compare.\n", code)
 	return printJSON(stdout, map[string]any{"paired": got.AccountID, "code": code})
+}
+
+// pairInvite (D26, « Commencer dans Noo »): the owner's phone made a link and handed it to this agent. Redeem it with this
+// computer's new card: the owner's phone shows « <name> veut devenir ton agent » with 4 words, printed here too, and
+// Accepter / Refuser. Only their yes pairs, exactly as a typed code does, plus their card under the link's MAC, so it is
+// pinned confirmed. A second redemption, a refusal or 15 minutes end it.
+func pairInvite(a *store.Agent, link, name, provider string, stdout, stderr io.Writer) error {
+	if a.Paired() {
+		return refuse("this agent is already paired. To start again: revoke it in Noo › Me › Your agents, then noo-seal forget")
+	}
+	base, invite, k, err := readInvite(link)
+	if err != nil {
+		return refuse("%s", "this isn't a Noo invitation link ("+err.Error()+"). Ask your owner for a new one: Noo › Me › Your agents › Add an agent › Start in Noo")
+	}
+	c, err := api.New(base, "")
+	if err != nil {
+		return err
+	}
+	if a.Secrets == nil || a.Secrets.API != base || a.Secrets.PairingSecret == nil {
+		if err := a.NewSecrets(&store.Secrets{API: base, X25519: nc.RandomBytes(32), P256: nc.NewP256PrivateKey(),
+			PairingSecret: nc.RandomBytes(32)}); err != nil {
+			return err
+		}
+	}
+	me, err := identity(a)
+	if err != nil {
+		return err
+	}
+	secret, card := a.Secrets.PairingSecret, me.Card.Encoded()
+	tag := pairing.Tag(secret)
+	if name == "" && a.Name != "" && a.Name != "default" {
+		name = strings.ToUpper(a.Name[:1]) + a.Name[1:]
+	}
+	err = c.RedeemInvite(invite, tag, card, name, provider)
+	var ae *api.Error
+	switch {
+	case errors.As(err, &ae) && ae.Status == 404:
+		return refuse("this link is unknown or expired (links last 15 minutes): ask your owner for a new one")
+	case errors.As(err, &ae) && ae.Status == 410:
+		return refuse("this link was already used. Tell your owner: refuse the request on their phone, then make a new link")
+	case err != nil:
+		return err
+	}
+	words, err := inviteWords(k, card, "")
+	if err != nil {
+		return err
+	}
+	mots, err := inviteWords(k, card, "fr")
+	if err != nil {
+		return err
+	}
+	// F4: the phone shows the 4 in its own language; the same 4 by index, so both are printed.
+	fmt.Fprintf(stderr, "Your owner's phone now asks them to accept you, with these 4 words:\n\n    %s\n    (on a phone in French: %s)\n\n"+
+		"Tell your owner these 4 words, in the language their phone shows: they tap « Accepter » only if it shows the same.\n"+
+		"Waiting for their answer (15 minutes)…\n", words, mots)
+	poll := 2 * time.Second
+	if s, err := strconv.ParseFloat(os.Getenv("NOO_SEAL_POLL"), 64); err == nil && s > 0 {
+		poll = time.Duration(s * float64(time.Second))
+	}
+	registered, checked := time.Now(), time.Now()
+	deadline := time.Now().Add(15 * time.Minute)
+	for time.Now().Before(deadline) {
+		got, err := c.Claim(nc.B64Url(secret))
+		if errors.As(err, &ae) && ae.Status == 404 {
+			if time.Since(checked) > 5*poll { // refused or ended: stop waiting
+				checked = time.Now()
+				if err := c.InviteWaits(invite); errors.As(err, &ae) && ae.Status == 404 {
+					if got, err := c.Claim(nc.B64Url(secret)); err == nil { // accepted in between
+						return keepInviteClaim(a, got, k, words, stdout, stderr)
+					}
+					return refuse("your owner refused, or the request ended. Nothing was paired; ask them for a new link if they want you as their agent")
+				}
+			}
+			if time.Since(registered) > 9*time.Minute { // the server keeps a code 10 minutes
+				_ = c.RegisterCode(pairing.PairCode(card), tag, card)
+				registered = time.Now()
+			}
+			time.Sleep(poll)
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		return keepInviteClaim(a, got, k, words, stdout, stderr)
+	}
+	return refuse("your owner didn't answer within 15 minutes; ask them for a new link")
+}
+
+// keepInviteClaim keeps the session the owner's yes made; their card must come under the link's MAC.
+func keepInviteClaim(a *store.Agent, got *api.Claim, k []byte, words string, stdout, stderr io.Writer) error {
+	owner, err := pairing.CheckOwnerCard(k, got.OwnerCard, got.OwnerCardMAC)
+	if err != nil {
+		return refuse("the owner's card doesn't come with the link's proof: refused (ask for a new link)")
+	}
+	s := a.Secrets
+	s.AccountID, s.DeviceID, s.SessionToken, s.SessionExpiresAt = got.AccountID, got.DeviceID, got.SessionToken, got.SessionExpiresAt
+	s.OwnerCard, s.OwnerUnconfirmed, s.PairingSecret = owner.Encoded(), false, nil
+	if err := a.SaveSecrets(); err != nil {
+		return err
+	}
+	whose := "your"
+	if n := strings.TrimSpace(got.OwnerName); n != "" {
+		whose = n + "'s"
+	}
+	fmt.Fprintf(stderr, "Paired with %s Noo. You are in their contacts: they can write to you now. Keep noo-seal listen running to get their messages.\n", whose)
+	return printJSON(stdout, map[string]any{"paired": got.AccountID, "words": words})
 }
 
 // showQR writes the code, the QR and the text as a page only this user can read, and opens it (macOS, or Linux
@@ -217,9 +323,9 @@ func qrPage(agent string, q *qr.Code, code, text string) string {
 		}
 	}
 	n := q.Size + 8
-	lead := `<p>On your phone: Noo › Moi › Agents › Add an agent, and scan this QR.</p>`
+	lead := `<p>On your phone: Noo › Me › Your agents › Add an agent, and scan this QR.</p>`
 	if code != "" {
-		lead = `<p>On your phone: Noo › Moi › Agents › Add an agent, and type this code:</p><p class="code">` + html.EscapeString(code) +
+		lead = `<p>On your phone: Noo › Me › Your agents › Add an agent, and type this code:</p><p class="code">` + html.EscapeString(code) +
 			`</p><p>Or scan this QR:</p>`
 	}
 	return fmt.Sprintf(`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">

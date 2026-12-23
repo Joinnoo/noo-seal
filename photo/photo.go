@@ -36,8 +36,40 @@ type Made struct {
 	Width, Height  int
 }
 
+// Plan is the core's photo_plan (noo-agent's `photo_plan`, the phones' `media_photo_plan`): the sizes a picture is
+// made to. K3: the rule is the core's, this package only draws the pixels, as the phones' own image code does.
+type Plan struct {
+	MaxSide         int `json:"max_side"`
+	Quality         int `json:"quality"`
+	PreviewMaxSide  int `json:"preview_max_side"`
+	PreviewMaxBytes int `json:"preview_max_bytes"`
+}
+
+// DefaultPlan is the core's plan as this build knows it, for Make.
+var DefaultPlan = Plan{MaxSide: MaxSide, Quality: Quality, PreviewMaxSide: PreviewSide, PreviewMaxBytes: maxPreviewSeal}
+
+// Config reads a picture's format ("jpeg", "png", "gif"), size and pixels' count, for the core's plan.
+func Config(src []byte) (format string, w, h int, err error) {
+	cfg, format, err := image.DecodeConfig(bytes.NewReader(src))
+	if err != nil {
+		return "", 0, 0, ErrFormat
+	}
+	return format, cfg.Width, cfg.Height, nil
+}
+
 // Make reads a picture's bytes and makes its photo and preview.
-func Make(src []byte) (*Made, error) {
+func Make(src []byte) (*Made, error) { return MakeWith(src, DefaultPlan) }
+
+// MakeWith makes them to the core's plan. Every picture is drawn again as a JPEG (a GIF's first frame), whatever the
+// plan allows to stay as it came: only pixels leave this computer, never a file's metadata.
+func MakeWith(src []byte, plan Plan) (*Made, error) {
+	if plan.MaxSide <= 0 || plan.PreviewMaxSide <= 0 || plan.Quality <= 0 || plan.Quality > 100 {
+		plan = DefaultPlan
+	}
+	maxPreview := plan.PreviewMaxBytes - sealOverhead
+	if maxPreview <= 0 || maxPreview > MaxPreview {
+		maxPreview = MaxPreview
+	}
 	cfg, format, err := image.DecodeConfig(bytes.NewReader(src))
 	if err != nil {
 		return nil, ErrFormat
@@ -52,23 +84,23 @@ func Make(src []byte) (*Made, error) {
 	if format == "jpeg" {
 		img = orient(img, jpegOrientation(src))
 	}
-	full := flatten(fit(img, MaxSide))
+	full := flatten(fit(img, plan.MaxSide))
 	var photo bytes.Buffer
-	if err := jpeg.Encode(&photo, full, &jpeg.Options{Quality: Quality}); err != nil {
+	if err := jpeg.Encode(&photo, full, &jpeg.Options{Quality: plan.Quality}); err != nil {
 		return nil, err
 	}
-	small := fit(full, PreviewSide)
+	small := fit(full, plan.PreviewMaxSide)
 	var preview []byte
 	for _, q := range []int{60, 40, 20} {
 		var b bytes.Buffer
 		if err := jpeg.Encode(&b, small, &jpeg.Options{Quality: q}); err != nil {
 			return nil, err
 		}
-		if preview = b.Bytes(); len(preview) <= MaxPreview {
+		if preview = b.Bytes(); len(preview) <= maxPreview {
 			break
 		}
 	}
-	if len(preview) > MaxPreview {
+	if len(preview) > maxPreview {
 		preview = nil // the apps leave it out too; the photo still goes
 	}
 	r := full.Bounds()

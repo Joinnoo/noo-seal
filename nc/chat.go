@@ -243,6 +243,7 @@ func IsAccountID(s string) bool { return accountRe.MatchString(s) }
 var hex32 = regexp.MustCompile(`^[0-9a-f]{32}$`)
 
 func IsMessageID(s string) bool { return strings.HasPrefix(s, "m_") && hex32.MatchString(s[2:]) }
+func IsPostID(s string) bool    { return isPostID(s) }
 func IsChannelID(s string) bool { return strings.HasPrefix(s, "ch_") && hex32.MatchString(s[3:]) }
 
 // MaxReply is post-once's reply limit, in Unicode scalars.
@@ -612,51 +613,6 @@ func SealChatText(text, replyTo string, author string, circle *CircleKeyring, de
 		return ChatMessageIn{}, err
 	}
 	return ChatMessageIn{ID: id, Ciphertext: B64(sealed), Loud: true}, nil
-}
-
-// ChatPhotosBody is a kind-7 body as noo-core's ChatPhotos.encoded() writes it: media, previews (always, even empty)
-// and the words if any.
-func ChatPhotosBody(media, previews []MediaKey, text string) []byte {
-	ms, ps := make([]any, 0, len(media)), make([]any, 0, len(previews))
-	for _, k := range media {
-		ms = append(ms, k.JSON())
-	}
-	for _, k := range previews {
-		ps = append(ps, k.JSON())
-	}
-	o := map[string]any{"media": ms, "previews": ps}
-	if text != "" {
-		o["text"] = text
-	}
-	return SwiftJSON(o)
-}
-
-// SealChatPhotos seals a PHOTOS message (D15): 1–10 photos already sealed and uploaded, their previews (in the same
-// order; fewer when one couldn't be made), optional words. The request names the files, so the server ties them to it.
-func SealChatPhotos(media, previews []MediaKey, text, author string, circle *CircleKeyring, device *DeviceIdentity, nowMillis int64) (ChatMessageIn, error) {
-	if text != "" {
-		t, ok := CleanedReply(text)
-		if !ok {
-			return ChatMessageIn{}, ChatBadEntry
-		}
-		text = t
-	}
-	id := NewMessageID()
-	sealed, err := ChatSeal(ChatKindPhotos, id, author, "", "", "", ChatPhotosBody(media, previews, text), circle, device, nowMillis, nil, nil)
-	if err != nil {
-		return ChatMessageIn{}, err
-	}
-	in := ChatMessageIn{ID: id, Ciphertext: B64(sealed), Loud: true, Previews: []string{}}
-	for _, k := range media {
-		in.Media = append(in.Media, k.Sha256)
-	}
-	for _, k := range previews {
-		in.Previews = append(in.Previews, k.Sha256)
-	}
-	if len(in.Previews) == 0 {
-		in.Previews = nil
-	}
-	return in, nil
 }
 
 // ChatPhotosOf reads a PHOTOS body (kind 7) noo-seal opened: its files' keys, previews and words. nil if it isn't one.
