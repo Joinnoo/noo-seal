@@ -63,7 +63,19 @@
      "result": null},
     {"name": "long-title-cut", "page": "https://example.com/l",
      "html": "<head><title>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</title></head>",
-     "result": {"title": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA…"}}
+     "result": {"title": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA…"}},
+    {"name": "t15-alternative-page", "page": "https://europeanpurpose.com/alternative-to/instagram",
+     "html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Best European Alternatives to Instagram (2026)</title><meta property=\"og:type\" content=\"website\"><meta property=\"og:title\" content=\"European Alternatives to Instagram 2026\"><meta property=\"og:description\" content=\"Privacy-focused European alternatives to Instagram. GDPR compliant solutions.\"><meta property=\"og:url\" content=\"https://europeanpurpose.com/alternative-to/instagram\"><meta property=\"og:image\" content=\"https://europeanpurpose.com/images/og/default.png\"><meta property=\"og:site_name\" content=\"European Purpose\"></head><body><header>",
+     "result": {"desc": "Privacy-focused European alternatives to Instagram. GDPR compliant solutions.", "image": "https://europeanpurpose.com/images/og/default.png", "title": "European Alternatives to Instagram 2026"}},
+    {"name": "image-on-a-local-address-dropped", "page": "https://example.com/p",
+     "html": "<head><meta property=\"og:title\" content=\"P\"><meta property=\"og:image\" content=\"https://192.168.1.1/admin.png\"></head>",
+     "result": {"title": "P"}},
+    {"name": "image-on-a-local-name-dropped", "page": "https://example.com/p2",
+     "html": "<head><meta property=\"og:title\" content=\"P2\"><meta property=\"og:image\" content=\"https://printer.local/x.jpg\"></head>",
+     "result": {"title": "P2"}},
+    {"name": "protocol-relative-image", "page": "https://example.com/r",
+     "html": "<head><meta property=\"og:title\" content=\"R2\"><meta property=\"og:image\" content=\"//cdn.example.com/r.jpg\"></head>",
+     "result": {"image": "https://cdn.example.com/r.jpg", "title": "R2"}}
   ],
   "card": [
     {"name": "ok", "text": "Regarde https://m.youtube.com/watch?v=1 !",

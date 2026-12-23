@@ -317,7 +317,8 @@ func open(a *store.Agent, src string, noMedia bool, stdin io.Reader, stdout io.W
 }
 
 // openChat opens a chat page; jobs are the files its messages carry, for saveMedia (D19).
-func (s *session) openChat(page api.ChatPage, hs map[string]*held) (map[string]any, []mediaJob) {
+// T17: a long text's parts come out as one message (joinParts); `earlier`, the ids a listener delivered before.
+func (s *session) openChat(page api.ChatPage, hs map[string]*held, earlier ...string) (map[string]any, []mediaJob) {
 	msgs := []map[string]any{}
 	opened := make([]*nc.ChatMessage, len(page.Messages)) // D21: for the polls and lists
 	var jobs []mediaJob
@@ -379,6 +380,7 @@ func (s *session) openChat(page api.ChatPage, hs map[string]*held) (map[string]a
 		msgs = append(msgs, o)
 	}
 	s.togetherInPage(msgs, opened, hs)
+	msgs = joinParts(msgs, earlier)
 	return map[string]any{"messages": msgs, "cursor": page.Cursor, "more": page.More}, jobs
 }
 

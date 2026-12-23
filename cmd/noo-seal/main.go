@@ -91,6 +91,13 @@ If your owner's direct messages don't reach you:
   noo-seal circles                  the older circles an admin let this agent into (empty is normal for a new agent)
   noo-seal private circles          your owner's 1:1 with you, and the circles they added you to from their phone
   noo-seal private read <circle> [n]  the last n messages (50) of one of them
+  noo-seal secret list              (T16) the secrets shared with this agent: name, label, ••••ab12, never a value
+  noo-seal secret run --env NAME -- <command>   run <command> with that secret in its environment only; its
+                                    output comes back with the value (and its base64, URL, hex forms) masked
+  noo-seal secret run --stdin NAME -- <command>   the same, the value on <command>'s stdin instead
+  noo-seal secret write NAME --to PATH [--var VAR] [--format env|raw] [--force]
+                                    put the value in a file (mode 600, VAR=value in place of an older VAR line, or
+                                    the raw value); says only « écrit ••••ab12 → PATH »
   noo-seal private send <circle>    send the text on stdin there (the answer to a message marked "private")
   noo-seal private send <circle> --file <path> [--reply-to <message id>]
                                     send one document there: a PDF or any file up to 100 MiB, end-to-end
@@ -288,6 +295,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return listen(a, rest, stdout, stderr)
 	case "private":
 		return private(a, rest, stdin, stdout)
+	case "secret":
+		return secretCmd(a, rest, stdin, stdout, stderr)
 	case "circles":
 		if len(rest) != 0 {
 			return usageErr{}

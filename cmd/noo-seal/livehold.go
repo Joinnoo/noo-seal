@@ -139,6 +139,8 @@ type privateLatest struct {
 		// D28: a photo, video or voice clip's files (kind, type, bytes, size, duration), as the core reads them.
 		Media    json.RawMessage `json:"media"`
 		Document json.RawMessage `json:"document"`
+		// T16: a secret's label, NAME, last 4 and expiry (never its value, which stays in the core's store).
+		Secret json.RawMessage `json:"secret"`
 	} `json:"messages"`
 }
 
@@ -192,6 +194,9 @@ func (pm *privateMarks) news(latest []privateLatest) []api.ChatMessage {
 			}
 			if len(m.Document) > 0 && string(m.Document) != "null" {
 				o["document"] = m.Document
+			}
+			if len(m.Secret) > 0 && string(m.Secret) != "null" {
+				o["secret"] = m.Secret
 			}
 			if m.ReplyTo != nil && *m.ReplyTo != "" {
 				o["reply_to"] = *m.ReplyTo

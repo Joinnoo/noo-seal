@@ -87,6 +87,11 @@ Regenerate (only when the protocol changes on purpose, with a new version number
   `noo.delete-notice.v1`, no binding. A reader tries each circle it holds, then checks the inner notice as usual
   (`inner_notice_valid`). Refused cases: opened under another circle, an inner naming another circle, a circle notice,
   a version-1 header. Made by `tools/noo-seal/nc/deletenotice_vectors_test.go` (`NOO_WRITE_VECTORS=1`).
+- `noma-trailer.json` (I22 128) is the mailbox access keys a sealed log entry carries, so members of a private circle
+  can wake each other. The plaintext under the log key is the v2 entry, then `subject key (32) | signer key (32) | u8 1
+  | "NOMA"`. `entries`: `membership-log.json`'s entries 0 to 4 with a trailer; `learnt_by_a_phone_of_a_papa`: the keys a
+  phone keeps from them (last in log order wins, never its own account's); `split`: no trailer, zeros, one key, an
+  unknown version, a cut trailer. Made by `tools/noo-seal/nc/logtrailer_vectors_test.go` (`NOO_WRITE_VECTORS=1`).
 - `private-circles.json` (I25, protocol 13, `../../privacy/private-circles.md`) is private circles: a server credential
   key and its public half, a circle's `M`, its public parameter and two sealed ids, a daily credential (the server's
   answer and the phone's stored form), a presentation that verifies to the sealed id and day, send endorsements for
