@@ -21,6 +21,17 @@ import (
 	"noo/seal/store"
 )
 
+// pairTTL is how long a pairing waits for the owner's phone: the server keeps an invitation, and the session the yes
+// made, 15 minutes each.
+const pairTTL = 15 * time.Minute
+
+// yesKept is how long the owner's yes waits on Noo for this computer to claim it (D33 step 2: the server keeps it in its
+// database, a day): pair --resume finishes a pairing that long after its wait was stopped.
+const yesKept = 24 * time.Hour
+
+// pairingID names a pairing for pair --status and the MCP's pairing_status: SHA-256 of its tag, never part of what pairs.
+func pairingID(secret []byte) string { return nc.Hex(nc.Sha256([]byte(pairing.Tag(secret)))) }
+
 // pair makes the agent's device keys and a pairing secret (in the keychain at once, so a pairing survives a restart),
 // shows the one code (D10: typed on the phone, or scanned as the QR, which also carries the secret), and waits up to
 // 15 minutes for the owner's phone. The code comes from the card (pairing.PairCode): the phone checks it, so nothing
@@ -46,9 +57,7 @@ func pair(a *store.Agent, base string, stdout, stderr io.Writer) error {
 	secret, card := a.Secrets.PairingSecret, me.Card.Encoded()
 	text, code, tag := pairing.Code(base, secret, card), pairing.PairCode(card), pairing.Tag(secret)
 	// A server from before D10 has no codes: the QR and its text still pair.
-	register := func() bool { return c.RegisterCode(code, tag, card) == nil }
-	typed := register()
-	registered := time.Now()
+	typed := c.RegisterCode(code, tag, card) == nil
 	q, err := qr.Encode(text, qr.M)
 	if err != nil {
 		return err
@@ -70,59 +79,13 @@ func pair(a *store.Agent, base string, stdout, stderr io.Writer) error {
 		defer os.Remove(page)
 		fmt.Fprintf(stderr, "The same code is open on this computer: %s\n", page)
 	}
+	w := pairWait{c: c, secret: secret, card: card, register: typed, until: time.Now().Add(pairTTL)}
+	if err := w.keep(a); err != nil {
+		return err
+	}
+	w.background(a, stderr)
 	fmt.Fprintln(stderr, "Waiting for your phone (15 minutes)…")
-	poll := 2 * time.Second
-	if s, err := strconv.ParseFloat(os.Getenv("NOO_SEAL_POLL"), 64); err == nil && s > 0 {
-		poll = time.Duration(s * float64(time.Second))
-	}
-	deadline := time.Now().Add(15 * time.Minute)
-	for time.Now().Before(deadline) {
-		got, err := c.Claim(nc.B64Url(secret))
-		var ae *api.Error
-		if errors.As(err, &ae) && ae.Status == 404 {
-			if typed && time.Since(registered) > 9*time.Minute { // the server keeps a code 10 minutes
-				register()
-				registered = time.Now()
-			}
-			time.Sleep(poll)
-			continue
-		}
-		if err != nil {
-			return err
-		}
-		// The QR's way brings the owner's card under the secret's MAC. The typed code's way can't: the card is
-		// pinned unconfirmed, and the owner's first « Add my agent » must verify against it (core.go).
-		var owner *nc.DeviceCard
-		unconfirmed := len(got.OwnerCardMAC) == 0
-		if unconfirmed {
-			owner, err = nc.DecodeDeviceCard(got.OwnerCard)
-		} else {
-			owner, err = pairing.CheckOwnerCard(secret, got.OwnerCard, got.OwnerCardMAC)
-		}
-		if err != nil {
-			return refuse("the owner's card doesn't come with the pairing: refused (pair again)")
-		}
-		s := a.Secrets
-		s.AccountID, s.DeviceID, s.SessionToken, s.SessionExpiresAt = got.AccountID, got.DeviceID, got.SessionToken, got.SessionExpiresAt
-		s.OwnerCard, s.OwnerUnconfirmed, s.PairingSecret = owner.Encoded(), unconfirmed, nil
-		if err := a.SaveSecrets(); err != nil {
-			return err
-		}
-		whose := "your"
-		if n := strings.TrimSpace(got.OwnerName); n != "" {
-			whose = n + "'s"
-		}
-		fmt.Fprintf(stderr, "Paired with %s Noo. You are in their contacts: they can write to you now. Keep noo-seal listen running to get their messages.\n", whose)
-		if unconfirmed {
-			// I11 A-M5: whoever saw the typed code first could have typed it on their own phone. The phone that did
-			// has this code: if Noo › Me › Your agents › this agent › Compare doesn't show it, run noo-seal forget.
-			owner := pairing.PairCode(got.OwnerCard)
-			fmt.Fprintf(stderr, "The phone that typed the code shows %s (Noo › Me › Your agents › this agent › Compare). If yours doesn't, someone else typed it: run noo-seal forget.\n", owner)
-			return printJSON(stdout, map[string]any{"paired": got.AccountID, "owner_code": owner})
-		}
-		return printJSON(stdout, map[string]any{"paired": got.AccountID})
-	}
-	return refuse("no phone paired within 15 minutes; run noo-seal pair again for a new code")
+	return w.wait(a, stdout, stderr)
 }
 
 // pairLink (D11): the owner's phone made this agent when it scanned the AI app's Noo sign-in code; pair_sealer gave the
@@ -191,6 +154,9 @@ func pairInvite(a *store.Agent, link, name, provider string, stdout, stderr io.W
 	if err != nil {
 		return err
 	}
+	// D33: this computer already redeemed this link (its wait was stopped: an AI app's turn ended, a restart): no second
+	// redemption, which the server refuses; wait again for the same answer.
+	again := a.Secrets != nil && a.Secrets.API == base && a.Secrets.PairingSecret != nil && a.Secrets.PairingInvite == invite
 	if a.Secrets == nil || a.Secrets.API != base || a.Secrets.PairingSecret == nil {
 		if err := a.NewSecrets(&store.Secrets{API: base, X25519: nc.RandomBytes(32), P256: nc.NewP256PrivateKey(),
 			PairingSecret: nc.RandomBytes(32)}); err != nil {
@@ -202,63 +168,287 @@ func pairInvite(a *store.Agent, link, name, provider string, stdout, stderr io.W
 		return err
 	}
 	secret, card := a.Secrets.PairingSecret, me.Card.Encoded()
-	tag := pairing.Tag(secret)
 	if name == "" && a.Name != "" && a.Name != "default" {
 		name = strings.ToUpper(a.Name[:1]) + a.Name[1:]
 	}
-	err = c.RedeemInvite(invite, tag, card, name, provider)
-	var ae *api.Error
-	switch {
-	case errors.As(err, &ae) && ae.Status == 404:
-		return refuse("this link is unknown or expired (links last 15 minutes): ask your owner for a new one")
-	case errors.As(err, &ae) && ae.Status == 410:
-		return refuse("this link was already used. Tell your owner: refuse the request on their phone, then make a new link")
-	case err != nil:
-		return err
+	w := pairWait{c: c, secret: secret, card: card, register: true, invite: invite, link: k, until: time.Now().Add(pairTTL)}
+	if again {
+		w.until = time.Unix(max(a.Secrets.PairingUntil, time.Now().Unix()), 0)
+	} else {
+		err = c.RedeemInvite(invite, pairing.Tag(secret), card, name, provider)
+		var ae *api.Error
+		switch {
+		case errors.As(err, &ae) && ae.Status == 404:
+			return refuse("this link is unknown or expired (links last 15 minutes): ask your owner for a new one")
+		case errors.As(err, &ae) && ae.Status == 410:
+			// A noo-seal before 0.8.10 may have redeemed it from this computer, with these keys, and then stopped: its
+			// answer, if any, still comes to this pairing secret. Anyone else's redemption never does.
+			if got, err := c.Claim(nc.B64Url(secret)); err == nil {
+				return w.done(a, got, stdout, stderr)
+			}
+			return refuse("this link was already used, not by this computer's pairing. Tell your owner: refuse the request on their phone, then make a new link")
+		case err != nil:
+			return err
+		}
 	}
-	words, err := inviteWords(k, card, "")
-	if err != nil {
+	if w.words, err = inviteWords(k, card, ""); err != nil {
 		return err
 	}
 	mots, err := inviteWords(k, card, "fr")
 	if err != nil {
 		return err
 	}
+	if err := w.keep(a); err != nil {
+		return err
+	}
+	w.background(a, stderr) // before the words: a turn may end the moment they show
 	// F4: the phone shows the 4 in its own language; the same 4 by index, so both are printed.
 	fmt.Fprintf(stderr, "Your owner's phone now asks them to accept you, with these 4 words:\n\n    %s\n    (on a phone in French: %s)\n\n"+
 		"Tell your owner these 4 words, in the language their phone shows: they tap « Accepter » only if it shows the same.\n"+
-		"Waiting for their answer (15 minutes)…\n", words, mots)
-	poll := 2 * time.Second
-	if s, err := strconv.ParseFloat(os.Getenv("NOO_SEAL_POLL"), 64); err == nil && s > 0 {
-		poll = time.Duration(s * float64(time.Second))
+		"Waiting for their answer (15 minutes)…\n", w.words, mots)
+	return w.wait(a, stdout, stderr)
+}
+
+// pairWait is a pairing waiting for the owner's yes (D33): whichever noo-seal on this computer waits, the one that ran
+// pair, the one it left waiting in the background, pair --resume or listen --wait, the first to claim keeps it.
+type pairWait struct {
+	c        *api.Client
+	secret   []byte    // the pairing secret: the claim's key
+	card     []byte    // this computer's card, whose code the server keeps 10 minutes
+	register bool      // keep the code registered (the server keeps it 10 minutes)
+	invite   string    // D26: the invitation, "" for pair's own code
+	link     []byte    // D26: the link's secret, the owner's card's MAC key
+	words    string    // D26: the 4 words, printed with the result
+	until    time.Time // the wait's end
+	legacy   bool      // started by a noo-seal before 0.8.10: how is unknown, so the owner's card is pinned unconfirmed
+}
+
+// background leaves the wait to a noo-seal of its own as well, should this command be stopped (D33).
+func (w *pairWait) background(a *store.Agent, stderr io.Writer) {
+	if log := startBackgroundWait(a); log != "" {
+		fmt.Fprintf(stderr, "If this command is stopped before the answer, noo-seal goes on waiting in the background until %s. "+
+			"To see where it stands, or to finish it: noo-seal pair --resume (log: %s).\n", w.until.Local().Format("15:04"), log)
 	}
-	registered, checked := time.Now(), time.Now()
-	deadline := time.Now().Add(15 * time.Minute)
-	for time.Now().Before(deadline) {
-		got, err := c.Claim(nc.B64Url(secret))
-		if errors.As(err, &ae) && ae.Status == 404 {
-			if time.Since(checked) > 5*poll { // refused or ended: stop waiting
-				checked = time.Now()
-				if err := c.InviteWaits(invite); errors.As(err, &ae) && ae.Status == 404 {
-					if got, err := c.Claim(nc.B64Url(secret)); err == nil { // accepted in between
-						return keepInviteClaim(a, got, k, words, stdout, stderr)
+	fmt.Fprintf(stderr, "Your owner's yes waits on Noo: if nothing here finishes it, noo-seal pair --resume does. "+
+		"Where it stands: noo-seal pair --status (pairing id %s).\n", pairingID(w.secret))
+}
+
+// keep writes the wait in the keychain beside the pairing secret, for another noo-seal to finish.
+func (w *pairWait) keep(a *store.Agent) error {
+	s := a.Secrets
+	s.PairingUntil, s.PairingInvite, s.PairingLink = w.until.Unix(), w.invite, w.link
+	return a.SaveSecrets()
+}
+
+// waitFrom is the wait a noo-seal on this computer started, read back from the keychain (pair --resume). A noo-seal
+// before 0.8.10 kept only the secret: legacy, and 15 minutes from now.
+func waitFrom(a *store.Agent) (*pairWait, error) {
+	s := a.Secrets
+	c, err := api.New(s.API, "")
+	if err != nil {
+		return nil, err
+	}
+	me, err := identity(a)
+	if err != nil {
+		return nil, err
+	}
+	w := &pairWait{c: c, secret: s.PairingSecret, card: me.Card.Encoded(), register: true, invite: s.PairingInvite,
+		link: s.PairingLink, until: time.Unix(s.PairingUntil, 0)}
+	if s.PairingUntil == 0 {
+		w.legacy, w.until = true, time.Now().Add(pairTTL)
+	}
+	if w.link != nil {
+		w.words, _ = inviteWords(w.link, w.card, "")
+	}
+	return w, nil
+}
+
+func pollEvery() time.Duration {
+	if s, err := strconv.ParseFloat(os.Getenv("NOO_SEAL_POLL"), 64); err == nil && s > 0 {
+		return time.Duration(s * float64(time.Second))
+	}
+	return 2 * time.Second
+}
+
+// wait asks for the claim until the owner's yes, their « Refuser », or the end. Noo out of reach for a while (Wi-Fi,
+// sleep) doesn't end it (D33): the yes waits on the server, and the next claim takes it. Another noo-seal on this
+// computer may claim first: the keychain then says paired.
+func (w *pairWait) wait(a *store.Agent, stdout, stderr io.Writer) error {
+	poll := pollEvery()
+	registered, checked, away := time.Now(), time.Now(), false
+	for {
+		got, err := w.c.Claim(nc.B64Url(w.secret))
+		if err == nil {
+			return w.done(a, got, stdout, stderr)
+		}
+		var ae *api.Error
+		switch {
+		case errors.As(err, &ae) && ae.Status == 404:
+			away = false
+		case errors.As(err, &ae) && ae.Status != 429 && ae.Status < 500:
+			return err
+		case !away:
+			away = true
+			fmt.Fprintf(stderr, "Noo can't be reached right now (%v); still waiting.\n", err)
+		}
+		if time.Since(checked) > 5*poll {
+			checked = time.Now()
+			if err := a.Reread(); err == nil && a.Paired() {
+				return pairedHere(a, stdout, stderr)
+			}
+			if w.invite != "" { // refused or ended: stop waiting
+				if err := w.c.InviteWaits(w.invite); errors.As(err, &ae) && ae.Status == 404 {
+					if got, err := w.c.Claim(nc.B64Url(w.secret)); err == nil { // accepted in between
+						return w.done(a, got, stdout, stderr)
 					}
 					return refuse("your owner refused, or the request ended. Nothing was paired; ask them for a new link if they want you as their agent")
 				}
 			}
-			if time.Since(registered) > 9*time.Minute { // the server keeps a code 10 minutes
-				_ = c.RegisterCode(pairing.PairCode(card), tag, card)
-				registered = time.Now()
-			}
-			time.Sleep(poll)
-			continue
 		}
-		if err != nil {
-			return err
+		if !time.Now().Before(w.until) {
+			break
 		}
-		return keepInviteClaim(a, got, k, words, stdout, stderr)
+		if w.register && time.Since(registered) > 9*time.Minute { // the server keeps a code 10 minutes
+			_ = w.c.RegisterCode(pairing.PairCode(w.card), pairing.Tag(w.secret), w.card)
+			registered = time.Now()
+		}
+		time.Sleep(poll)
 	}
-	return refuse("your owner didn't answer within 15 minutes; ask them for a new link")
+	if w.invite != "" || w.link != nil {
+		return refuse("your owner didn't answer within 15 minutes; ask them for a new link")
+	}
+	return refuse("no phone paired within 15 minutes; run noo-seal pair again for a new code")
+}
+
+// done keeps the session the owner's yes made. The QR's way and a link's bring the owner's card under a MAC (the
+// pairing secret's, the link's); the typed code's can't: the card is pinned unconfirmed, and the owner's first « Add my
+// agent » must verify against it (core.go).
+func (w *pairWait) done(a *store.Agent, got *api.Claim, stdout, stderr io.Writer) error {
+	if w.link != nil {
+		return keepInviteClaim(a, got, w.link, w.words, stdout, stderr)
+	}
+	var owner *nc.DeviceCard
+	var err error
+	unconfirmed := len(got.OwnerCardMAC) == 0 || w.legacy
+	if unconfirmed {
+		owner, err = nc.DecodeDeviceCard(got.OwnerCard)
+	} else {
+		owner, err = pairing.CheckOwnerCard(w.secret, got.OwnerCard, got.OwnerCardMAC)
+	}
+	if err != nil {
+		return refuse("the owner's card doesn't come with the pairing: refused (pair again)")
+	}
+	s := a.Secrets
+	s.AccountID, s.DeviceID, s.SessionToken, s.SessionExpiresAt = got.AccountID, got.DeviceID, got.SessionToken, got.SessionExpiresAt
+	s.OwnerCard, s.OwnerUnconfirmed = owner.Encoded(), unconfirmed
+	s.ClearPairing()
+	if err := a.SaveSecrets(); err != nil {
+		return err
+	}
+	whose := "your"
+	if n := strings.TrimSpace(got.OwnerName); n != "" {
+		whose = n + "'s"
+	}
+	fmt.Fprintf(stderr, "Paired with %s Noo. You are in their contacts: they can write to you now. Keep noo-seal listen running to get their messages.\n", whose)
+	if unconfirmed {
+		// I11 A-M5: whoever saw the typed code first could have typed it on their own phone. The phone that did
+		// has this code: if Noo › Me › Your agents › this agent › Compare doesn't show it, run noo-seal forget.
+		owner := pairing.PairCode(got.OwnerCard)
+		fmt.Fprintf(stderr, "The phone that typed the code shows %s (Noo › Me › Your agents › this agent › Compare). If yours doesn't, someone else typed it: run noo-seal forget.\n", owner)
+		return printJSON(stdout, map[string]any{"paired": got.AccountID, "owner_code": owner})
+	}
+	return printJSON(stdout, map[string]any{"paired": got.AccountID})
+}
+
+// pairedHere: another noo-seal on this computer finished this pairing (D33).
+func pairedHere(a *store.Agent, stdout, stderr io.Writer) error {
+	fmt.Fprintln(stderr, "Paired with your Noo (noo-seal finished it in the background). You are in their contacts: they can write to you now. Keep noo-seal listen running to get their messages.")
+	return printJSON(stdout, map[string]any{"paired": a.Secrets.AccountID})
+}
+
+// pairResume (D33): noo-seal pair --resume finishes a pairing whose wait was stopped (the AI app's turn or chat ended,
+// the computer restarted): with the owner's yes already given, at once; else it waits for it, as pair did. Paired
+// already: says so, and succeeds. As often as you like.
+func pairResume(a *store.Agent, stdout, stderr io.Writer) error {
+	if a.Paired() {
+		fmt.Fprintln(stderr, "This agent is paired. Keep noo-seal listen running to get your owner's messages.")
+		return printJSON(stdout, map[string]any{"paired": a.Secrets.AccountID, "already": true})
+	}
+	if a.Secrets == nil || a.Secrets.PairingSecret == nil {
+		return refuse("no pairing is waiting on this computer for this agent (NOO_SEAL_AGENT=%s): run noo-seal pair, or noo-seal pair '<link>' with a new link from your owner", a.Name)
+	}
+	if detachWait(a) { // the background wait's first step: leave its own waiter, and end
+		return nil
+	}
+	if waitForPair(a) { // the second: pair itself finished it
+		return pairedHere(a, stdout, stderr)
+	}
+	w, err := waitFrom(a)
+	if err != nil {
+		return err
+	}
+	if !time.Now().Before(w.until) {
+		if got, err := w.c.Claim(nc.B64Url(w.secret)); err == nil {
+			return w.done(a, got, stdout, stderr)
+		}
+		return refuse("%s", "no yes from your owner is waiting on Noo (it waits 15 minutes for their answer, then a day for "+
+			"this computer). If Noo › Me › Your agents on their phone lists this agent, they revoke it there; then run noo-seal forget, and pair again")
+	}
+	fmt.Fprintf(stderr, "Waiting for your owner's answer (until %s)…\n", w.until.Local().Format("15:04"))
+	return w.wait(a, stdout, stderr)
+}
+
+// pairStatus (D33 step 2): noo-seal pair --status says where this computer's pairing stands, and changes nothing:
+// paired, waiting for the owner's yes, accepted (pair --resume takes it), or nothing waiting. Its pairing id is what an AI
+// app may pass to the MCP's pairing_status.
+func pairStatus(a *store.Agent, stdout, stderr io.Writer) error {
+	if a.Paired() {
+		fmt.Fprintln(stderr, "Paired. Keep noo-seal listen running to get your owner's messages.")
+		return printJSON(stdout, map[string]any{"state": "paired", "paired": a.Secrets.AccountID})
+	}
+	if a.Secrets == nil || a.Secrets.PairingSecret == nil {
+		fmt.Fprintln(stderr, "No pairing waits on this computer: run noo-seal pair (in the background), or noo-seal pair '<link>' with a link from your owner.")
+		return printJSON(stdout, map[string]any{"state": "none"})
+	}
+	w, err := waitFrom(a)
+	if err != nil {
+		return err
+	}
+	id := pairingID(w.secret)
+	state, err := w.c.PairingStatus(id)
+	var ae *api.Error
+	var do string
+	switch {
+	case errors.As(err, &ae) && ae.Status == 404: // a Noo before D33 step 2
+		state, do = "unknown", "this Noo doesn't say: run noo-seal pair --resume"
+	case err != nil:
+		return err
+	case state == "accepted", state == "claimed":
+		state, do = "accepted", "your owner said yes: run noo-seal pair --resume now"
+	case state == "waiting":
+		do = "waiting for your owner's yes on their phone; their yes is kept, so if this computer's wait stopped, noo-seal pair --resume finishes it after"
+	default:
+		state, do = "ended", "nothing waits on Noo any more (no yes within 15 minutes, or refused): noo-seal forget, then pair again"
+		if time.Now().Before(w.until) {
+			state, do = "waiting", "waiting for your owner to scan the code or accept on their phone"
+		}
+	}
+	fmt.Fprintln(stderr, strings.ToUpper(do[:1])+do[1:]+".")
+	return printJSON(stdout, map[string]any{"state": state, "do": do, "pairing_id": id, "until": w.until.UTC().Format(time.RFC3339)})
+}
+
+// claimOnce (listen --wait, D33): one claim for a pairing this computer is waiting on; true once paired.
+func claimOnce(a *store.Agent, stderr io.Writer) bool {
+	if a.Secrets == nil || a.Secrets.PairingSecret == nil || a.Secrets.PairingUntil == 0 ||
+		time.Since(time.Unix(a.Secrets.PairingUntil, 0)) > yesKept {
+		return false
+	}
+	w, err := waitFrom(a)
+	if err != nil {
+		return false
+	}
+	got, err := w.c.Claim(nc.B64Url(w.secret))
+	return err == nil && w.done(a, got, io.Discard, stderr) == nil
 }
 
 // keepInviteClaim keeps the session the owner's yes made; their card must come under the link's MAC.
@@ -269,7 +459,8 @@ func keepInviteClaim(a *store.Agent, got *api.Claim, k []byte, words string, std
 	}
 	s := a.Secrets
 	s.AccountID, s.DeviceID, s.SessionToken, s.SessionExpiresAt = got.AccountID, got.DeviceID, got.SessionToken, got.SessionExpiresAt
-	s.OwnerCard, s.OwnerUnconfirmed, s.PairingSecret = owner.Encoded(), false, nil
+	s.OwnerCard, s.OwnerUnconfirmed = owner.Encoded(), false
+	s.ClearPairing()
 	if err := a.SaveSecrets(); err != nil {
 		return err
 	}

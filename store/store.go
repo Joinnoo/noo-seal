@@ -20,11 +20,17 @@ import (
 
 // Secrets is the keychain item: one per agent, at most keychain.MaxSecret bytes as JSON.
 type Secrets struct {
-	V                int    `json:"v"`
-	API              string `json:"api"`
-	X25519           []byte `json:"x25519"`
-	P256             []byte `json:"p256"`
-	PairingSecret    []byte `json:"pairing_secret,omitempty"` // only until the claim
+	V             int    `json:"v"`
+	API           string `json:"api"`
+	X25519        []byte `json:"x25519"`
+	P256          []byte `json:"p256"`
+	PairingSecret []byte `json:"pairing_secret,omitempty"` // only until the claim
+	// D33: the pairing waiting for the owner's yes, so any noo-seal on this computer can finish it (pair --resume, the
+	// background wait, listen --wait): until when it can come (unix seconds), and for a link from Noo, the invitation
+	// and the link's secret (the owner's card comes under its MAC). Gone with the claim.
+	PairingUntil     int64  `json:"pairing_until,omitempty"`
+	PairingInvite    string `json:"pairing_invite,omitempty"`
+	PairingLink      []byte `json:"pairing_link,omitempty"`
 	AccountID        string `json:"account_id,omitempty"`
 	DeviceID         string `json:"device_id,omitempty"`
 	SessionToken     string `json:"session_token,omitempty"`
@@ -113,6 +119,26 @@ func (a *Agent) SaveSecrets() error {
 		return fmt.Errorf("keychain item too large (%d bytes)", len(b))
 	}
 	return a.kc.Set(a.Name, b)
+}
+
+// Reread reads the keychain item again: another noo-seal on this computer may have changed it (D33: finished the
+// pairing this one waits on).
+func (a *Agent) Reread() error {
+	b, err := a.kc.Get(a.Name)
+	if err != nil {
+		return err
+	}
+	s := &Secrets{}
+	if err := json.Unmarshal(b, s); err != nil || len(s.VaultKey) != 32 {
+		return fmt.Errorf("the keychain item for agent %q is damaged", a.Name)
+	}
+	a.Secrets = s
+	return nil
+}
+
+// ClearPairing drops what only a waiting pairing needs, once its claim is kept.
+func (s *Secrets) ClearPairing() {
+	s.PairingSecret, s.PairingUntil, s.PairingInvite, s.PairingLink = nil, 0, "", nil
 }
 
 // Forget deletes the keychain item and the sealed file.

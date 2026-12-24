@@ -54,6 +54,15 @@ func (c *Client) InviteWaits(invite string) error {
 	return c.Do("GET", "/v1/agent-invites/"+invite, nil, nil)
 }
 
+// PairingStatus is GET /v1/agent-pairings/{id} (D33): where a pairing stands, "waiting", "accepted", "claimed" or
+// "unknown"; id is SHA-256 of the pairing tag, which names the pairing without being any part of what pairs it.
+func (c *Client) PairingStatus(id string) (string, error) {
+	var out struct {
+		State string `json:"state"`
+	}
+	return out.State, c.Do("GET", "/v1/agent-pairings/"+id, nil, &out)
+}
+
 func (c *Client) Claim(secretB64URL string) (*Claim, error) {
 	var out Claim
 	return &out, c.Do("POST", "/v1/agents/claim", map[string]string{"pairing_secret": secretB64URL}, &out)

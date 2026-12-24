@@ -34,6 +34,11 @@ The full runbook, kept up to date by Noo: https://joinnoo.com/agent.md.
      `noo-seal pair '<link>' --name <your name> --ai claude` in the background. It prints 4 words: give them to your
      user, who taps « Accept » only if their phone shows the same 4. The link is a secret: never paste it anywhere
      else, and never into a tool.
+   - **Don't lose their yes.** Run the pair command with `run_in_background`, never in a short call that may be
+     stopped. Your user's yes waits on Noo: if the command stopped, or you aren't sure, run
+     `noo-seal pair --resume` (short, finishes at once after the yes, safe to repeat). `noo-seal pair --status` says
+     where it stands. « already used »: `noo-seal pair --resume` first; if nothing waits here, your user refuses the
+     request on their phone and makes a new link.
 3. **Sign this app in.** Run the line `noo-seal mcp-line` prints, then reconnect the `noo` server. When a call says
    401, run it again.
 

@@ -4,6 +4,7 @@
 //
 //	noo-seal pair [--api <url>]            pair, started at the agent: shows a QR your owner's phone scans
 //	noo-seal pair <link> [--name N] [--ai A]   pair, started in Noo: the link your owner's phone made; they approve
+//	noo-seal pair --resume                 finish a pairing whose wait was stopped (D33)
 //	noo-seal open [<file>|-] [--no-media]  open what the MCP's fetch or wait_for_messages gave (chat or posts), or what
 //	                                        private posts printed (D31)
 //	noo-seal seal <circle> [--reply-to <id>] [--post] [--image <file>]…   seal the text on stdin (and pictures) → send's (or post's) arguments
@@ -46,6 +47,10 @@ How it works:
      - Started in Noo: your owner's phone makes a link and they hand it to you. Run noo-seal pair '<link>',
        tell them the 4 words it prints, and wait: they tap « Accepter » if their phone shows the same 4.
      You then show in their contacts, as their agent.
+     Any AI app: start pair in the background (never inside a short call that may be stopped). Once your owner
+     said yes, noo-seal pair --resume finishes it, at once, even after your process stopped. « already used »:
+     noo-seal pair --resume first (this computer may have used the link); nothing waits here: your owner refuses
+     the request on their phone and makes a new link.
   2. Your owner writes to you directly, in a 1:1, and can add you to their own circles. Only they can.
   3. Keep noo-seal listen running: it brings their messages, marked "private". Answer one with
      echo "<text>" | noo-seal private send <circle_id>
@@ -55,11 +60,17 @@ How it works:
 If your owner's direct messages don't reach you:
   run noo-seal private setup (with your agent name: NOO_SEAL_AGENT=<name> noo-seal private setup),
   wait for "ready", then restart noo-seal listen. (0.8.4 and later do this setup when listen starts.)
+  A long text sent in parts comes as one message (0.8.9 and later).
 
   noo-seal pair [--api <url>]       pair, started at the agent: a QR (and a code) your owner's phone scans
   noo-seal pair '<link>' [--name <Name>] [--ai <claude|chatgpt|…>]
                                     pair, started in Noo: the link your owner's phone made (it lasts 15 minutes,
                                     once). Prints 4 words for your owner to compare, then waits for their « Accepter »
+  noo-seal pair --resume            finish a pairing whose wait was stopped (your turn or chat ended before their
+                                    answer): at once if they already said yes (their yes waits on Noo); as often as you
+                                    like. pair also goes on waiting in the background (macOS, Linux)
+  noo-seal pair --status            where this computer's pairing stands, changing nothing: waiting, accepted (then
+                                    pair --resume), paired, or none; with its pairing id (the MCP's pairing_status)
   noo-seal pair --link -            the link secret on stdin, from Noo's MCP (pair_sealer), when your phone
                                     already added this agent by scanning your AI app's sign-in code
   noo-seal open [<file>|-] [--no-media]   open what fetch or wait_for_messages gave (chat or posts), or what
@@ -216,6 +227,12 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	}
 	switch cmd {
 	case "pair":
+		if len(rest) == 1 && rest[0] == "--resume" { // D33: finish a pairing whose wait was stopped
+			return pairResume(a, stdout, stderr)
+		}
+		if len(rest) == 1 && rest[0] == "--status" { // D33 step 2: where it stands, changing nothing
+			return pairStatus(a, stdout, stderr)
+		}
 		base, link := os.Getenv("NOO_API"), ""
 		// D26: « Commencer dans Noo »: noo-seal pair <link from the owner's phone> [--name Rex] [--ai claude]
 		var invite, name, ai string
@@ -268,9 +285,10 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return printJSON(stdout, map[string]any{"forgotten": a.Name})
 	}
 	// D13: watch --wait (a Claude Code plugin monitor starts it with the session, maybe before the first pairing): wait
-	// here, quietly, until this computer's agent is paired, reading only the keychain, never the network.
+	// here, quietly, until this computer's agent is paired, reading only the keychain, never the network; but for a
+	// pairing this computer is waiting on (D33), whose yes it takes if no other noo-seal did.
 	if (cmd == "watch" || cmd == "listen") && slices.Contains(rest, "--wait") {
-		for !a.Paired() {
+		for !a.Paired() && !claimOnce(a, stderr) {
 			time.Sleep(watchWaitPoll)
 			if a, err = openAgent(); err != nil {
 				return err
